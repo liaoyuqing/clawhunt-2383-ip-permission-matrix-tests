@@ -1,0 +1,126 @@
+# clawhunt-2383-ip-permission-matrix-tests
+
+Permission-matrix and org/site data-isolation tests for the `/api/ip/*` interfaces of the
+membership-space **personal IP content assistant** module (ticket 2383). The repository ships a small,
+runnable FastAPI stub of the back end so the authorization semantics under test are real and the whole
+suite runs offline and in CI. Fictional data only (示例空间 A（虚构） / 示例空间 B（虚构）).
+
+## 1. 五个角色 / 8 类资源 / 接口对应
+
+| 角色 key | 名称 | 能力 |
+| --- | --- | --- |
+| `anonymous` | 未登录 | 无（一律 401） |
+| `employee` | 普通员工（只读角色） | 只读；写接口一律 403 |
+| `editor` | 内容编辑 | 读 + 内容写入；导出/确认包等管理接口 403 |
+| `supervisor` | 主管（本组织） | 本组织全权限 |
+| `other_supervisor` | 其他组织的主管 | 跨 org/site 资源一律 404 |
+
+| 资源 | 接口 |
+| --- | --- |
+| 项目 | `GET/POST /api/ip/projects`，`PATCH /api/ip/projects/{project_id}` |
+| 音频 | `GET/POST /api/ip/audio` |
+| 授权 | `POST /api/ip/consents` |
+| 转写稿 | `GET /api/ip/transcripts/{transcript_id}` |
+| 产出物 | `GET/POST /api/ip/artifacts` |
+| 敏感标记 | `PATCH /api/ip/artifacts/{artifact_id}/sensitive` |
+| 导出 | `POST /api/ip/exports` |
+| 确认包 | `POST /api/ip/confirmations` |
+
+补充接口（另测，`tests/ip/test_isolation.py`）：`POST /api/ip/artifacts/{artifact_id}/sign`（签名下载链接）、
+`GET /api/ip/downloads`（凭 token 下载）、`POST /api/ip/callbacks/review`（复核回调，HMAC 签名）。
+
+## 2. 404 与 403 的语义边界
+
+- **401**：无身份（未登录）——鉴权先于授权。
+- **403**：有身份但角色不具备该操作能力（如普通员工调写接口、内容编辑调导出）。
+- **404**：跨 `org_id` / 跨 `site_id` 访问**一律 404**，绝不 403。403 等于告诉对方"资源存在"。
+  越权(存在)与不存在(不存在)的 404 响应体**逐字节相同**（`{"error":"not_found"}`），不含权限线索。
+- 列表接口无归属语义：按 `org_id`+`site_id` 过滤后返回（跨组织看不到别人的数据，但仍是 200 而非 404）。
+
+## 3. 依赖与运行
+
+依赖：Python 3.11、FastAPI 0.115、SQLAlchemy 2.0、pytest 8.3、httpx、freezegun（见 `requirements.txt`）。
+测试用 SQLite 内存库 + 工程内 fixture，不连任何外部中间件。
+
+```
+python -m venv .venv
+.venv/Scripts/pip install -r requirements.txt
+```
+
+## 4. 测试命令与预期输出
+
+```
+python -m pytest tests/ip
+```
+预期（本机 Python 3.11 实测，见 `docs/checks/pytest-ip.txt`）：
+
+```
+78 passed, 1 skipped in ~5s
+```
+
+（1 skipped 是 `test_workflow_lint`：本机未安装 actionlint 时跳过，工作流文件仍会被检查存在性；
+CI 或装有 actionlint 的环境会自动 lint。）
+
+生成覆盖率表（写入 `docs/coverage-matrix.md`，并打印到 stdout，见 `docs/checks/coverage-render.md`）：
+
+```
+python tools/gen_coverage_table.py
+```
+
+## 5. 逐条测试与预期输出
+
+| 测试 | 断言内容 | 预期 |
+| --- | --- | --- |
+| `test_permission_matrix.py::test_matrix[<接口>@<角色>]` | 12 接口 × 5 角色 = 60 格矩阵 | 每格返回期望状态码 |
+| `test_permission_matrix.py::test_readonly_role_cannot_write` | 只读角色调所有写接口 | 一律 403 |
+| `test_isolation.py::test_unauth_401_not_403` | 未登录访问所有接口 | 一律 401 |
+| `test_isolation.py::test_cross_org_404` | 跨 org 访问他人资源 | 一律 404 |
+| `test_isolation.py::test_cross_site_404` | 同 org 跨 site | 404 |
+| `test_isolation.py::test_404_bodies_identical` | 越权 vs 不存在 | 响应体逐字节相同 |
+| `test_isolation.py::test_cross_org_list_empty_not_404` | 跨 org 调列表 | 200 且不泄露他人数据 |
+| `test_isolation.py::test_link_valid_before_expiry` | 到期前 1 秒 | 200 |
+| `test_isolation.py::test_link_expired_403` | 到期后 1 秒（时间模拟） | 403 `link_expired` |
+| `test_isolation.py::test_tampered_expiry_401` | 篡改过期时间 | 401 `bad_signature` |
+| `test_isolation.py::test_tampered_artifact_id_401` | 篡改 artifact id | 401 `bad_signature` |
+| `test_isolation.py::test_storage_key_not_derived_from_project` | 对象存储 key | 含随机 UUID，不含项目 id |
+| `test_isolation.py::test_audit_written_for_three_ops` | 导出/处置/确认 | 写入三条审计日志 |
+| `test_isolation.py::test_review_callback_bad_signature_401` | 回调签名错误 | 401 且不写库 |
+| `test_isolation.py::test_pagination_limit_clamped` | limit=500 | 返回 limit=100 |
+| `test_coverage_meta.py::test_no_untested_ip_route` | `app.routes` 与注册表差集 | 为空（防漏测） |
+| `test_coverage_meta.py::test_matrix_complete` | 每个资源/接口×角色 | 全覆盖 |
+| `test_reverse_control.py` | 三个故意易感的反向对照 | 断言在坏实现下确实失败 |
+
+## 6. 对接点（依赖工单的接口桩 / mock 位置）
+
+- **S2-IAM（身份、角色、数据范围）**：本单在 `app/main.py::auth` 用 `X-User-Id` 头桩化身份，用户/角色/组织在
+  `tests/ip/conftest.py::seeded` 中虚构构造。接入真实 S2-IAM 时，把 `auth` 换成解析真实 token 并注入
+  `User(role, org_id, site_id)` 即可，矩阵用例无需改动。
+- **对象存储**：`app/main.py::create_artifact` 生成 `storage_key`（桩），签名下载 `security.make_token` 用 HMAC 桩。
+- **复核回调**：`app/main.py::review_callback` 用 HMAC 头校验签名（桩），未接真实复核系统。
+
+## 7. 环境变量
+
+从环境变量读取，仓库只含 `.env.example`（只列键名，不含真实值）：
+
+| 变量 | 说明 |
+| --- | --- |
+| `TEST_SIGNING_KEY` | 签名下载链接与回调的 HMAC 密钥（生产必填） |
+| `IP_DATABASE_URL` | 数据库连接串（生产 PostgreSQL 16；测试用 SQLite 内存） |
+| `IP_LINK_TTL_SECONDS` | 签名链接有效期（默认 3600） |
+| `IP_PAGE_LIMIT_MAX` / `IP_PAGE_LIMIT_DEFAULT` | 分页上限 / 默认（默认 100 / 20） |
+| `IP_STORAGE_PREFIX` | 对象存储 key 前缀 |
+
+## 8. 与 PostgreSQL 的差异点与避开方式
+
+测试用 SQLite 内存库，与生产 PostgreSQL 16 的差异及规避：
+
+- **`FOR UPDATE` 行锁不生效**：本单不涉及并发抢锁逻辑，已避开（未使用 `with_for_update`）。
+- **`JSONB` / `pgvector`**：本单不存储向量，字段用基础类型。
+- **时区列**：`DateTime(timezone=True)` 在 SQLite 下退化为无时区字符串；链接过期判定统一用 UTC 时间戳（`exp`），不依赖列类型的时区语义，故不受影响。
+
+## 9. 如何新增接口到矩阵
+
+1. 在 `app/main.py` 加路由。
+2. 在 `app/registry.py` 的 `PRIMARY_ENDPOINTS` 增加一条 `Endpoint`（或 `SPECIAL_ENDPOINTS` 若不进角色矩阵）。
+3. 在 `tests/ip/support.py::_BODIES` 补请求体（写接口）。
+此时 `test_no_untested_ip_route` 与矩阵参数化会自动覆盖；再跑 `python tools/gen_coverage_table.py` 刷新覆盖率表。
