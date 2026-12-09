@@ -32,6 +32,15 @@ class Settings:
     def storage_prefix(self) -> str:
         return os.environ.get("IP_STORAGE_PREFIX", "ip/artifacts")
 
+    @property
+    def test_mode(self) -> bool:
+        """True only when TEST_MODE=1.
+
+        The X-User-Id identity header exists purely so the permission-matrix suite can impersonate
+        a fictional user in-process.  Outside test mode the application must never trust it.
+        """
+        return os.environ.get("TEST_MODE", "") == "1"
+
 
 settings = Settings()
 

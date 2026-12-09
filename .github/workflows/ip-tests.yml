@@ -26,6 +26,7 @@ jobs:
       - name: Run permission-matrix tests
         env:
           APP_ENV: test
+          TEST_MODE: "1"
           TEST_SIGNING_KEY: ci-non-secret-test-key
         run: |
           python -m pytest tests/ip -q --junitxml=reports/junit-ip.xml

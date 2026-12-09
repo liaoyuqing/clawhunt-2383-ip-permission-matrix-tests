@@ -12,6 +12,7 @@ import pytest
 
 # Configure test env before importing the app modules.
 os.environ.setdefault("APP_ENV", "test")
+os.environ.setdefault("TEST_MODE", "1")   # 只有测试模式才允许 X-User-Id 身份注入
 os.environ.setdefault("TEST_SIGNING_KEY", "unit-test-signing-key-not-a-secret")
 os.environ.setdefault("IP_LINK_TTL_SECONDS", "3600")
 os.environ.setdefault("IP_PAGE_LIMIT_MAX", "100")
@@ -27,8 +28,8 @@ from sqlalchemy.pool import StaticPool  # noqa: E402
 from app import clock  # noqa: E402
 from app.db import Base  # noqa: E402
 from app.main import create_app  # noqa: E402
-from app.models import (Artifact, Audio, Organization, Project, Site, Transcript,  # noqa: E402
-                        User, new_id)
+from app.models import (Artifact, Audio, Confirmation, Organization, Project,  # noqa: E402
+                        Site, Transcript, User, new_id)
 
 BASE_TIME = datetime(2025, 1, 1, 12, 0, 0, tzinfo=timezone.utc)
 
@@ -104,7 +105,9 @@ def seeded(session_factory):
     transcript1 = Transcript(project_id=p1.id, org_id=org_a.id, site_id=site_a1.id, content="转写稿示意文本")
     artifact1 = Artifact(project_id=p1.id, org_id=org_a.id, site_id=site_a1.id,
                          storage_key="ip/artifacts/" + new_id() + "/v1.bin")
-    db.add_all([audio1, transcript1, artifact1])
+    confirm1 = Confirmation(project_id=p1.id, org_id=org_a.id, site_id=site_a1.id,
+                            created_by=users["supervisor"].id)
+    db.add_all([audio1, transcript1, artifact1, confirm1])
     db.flush()
 
     # Foreign resources: another org (org B / site B1) and another site (org A / site A2).
@@ -117,6 +120,7 @@ def seeded(session_factory):
         "org_a": org_a.id, "org_b": org_b.id,
         "site_a1": site_a1.id, "site_a2": site_a2.id, "site_b1": site_b1.id,
         "project": p1.id, "audio": audio1.id, "transcript": transcript1.id, "artifact": artifact1.id,
+        "confirmation": confirm1.id,
         "project_other_org": p_other_org.id, "project_other_site": p_other_site.id,
     }
     user_map = {role: u.id for role, u in users.items()}

@@ -55,8 +55,16 @@ def get_session(request: Request):
 
 
 def auth(request: Request, db: Session = Depends(get_session)) -> User | None:
+    """Resolve the caller.
+
+    The X-User-Id header is a TEST-ONLY impersonation hook: it is honoured only when TEST_MODE=1
+    (the suite sets it).  In any other mode the header is ignored outright, so a deployment that
+    forgets to strip it cannot be escalated with it -- the request is treated as anonymous (401).
+    """
     uid = request.headers.get("X-User-Id")
     if not uid:
+        return None
+    if not settings.test_mode:
         return None
     return db.get(User, uid)
 

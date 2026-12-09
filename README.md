@@ -24,10 +24,13 @@ suite runs offline and in CI. Fictional data only (示例空间 A（虚构） / 
 | 产出物 | `GET/POST /api/ip/artifacts` |
 | 敏感标记 | `PATCH /api/ip/artifacts/{artifact_id}/sensitive` |
 | 导出 | `POST /api/ip/exports` |
-| 确认包 | `POST /api/ip/confirmations` |
+| 确认包 | `POST /api/ip/confirmations`、`POST /api/ip/callbacks/review`（HMAC 签名） |
+| 产出物（鉴权补充） | `POST /api/ip/artifacts/{artifact_id}/sign`（签名下载链接）、`GET /api/ip/downloads`（凭 token 下载） |
 
-补充接口（另测，`tests/ip/test_isolation.py`）：`POST /api/ip/artifacts/{artifact_id}/sign`（签名下载链接）、
-`GET /api/ip/downloads`（凭 token 下载）、`POST /api/ip/callbacks/review`（复核回调，HMAC 签名）。
+**全部 15 条 `/api/ip/*` 接口都进入角色矩阵：15 接口 × 5 角色 = 75 格，无空缺。**
+其中 `downloads.get` 以签名 token 为凭据、`callbacks.review` 以 HMAC 签名为凭据——
+"未登录"列对它们也断言 **401（无凭据）**；带有效凭据时对任何角色都放行（这正是签名链接的用途），
+凭据被篡改/过期则 401/403，见 `test_isolation.py`。
 
 ## 2. 404 与 403 的语义边界
 
@@ -55,8 +58,11 @@ python -m pytest tests/ip
 预期（本机 Python 3.11 实测，见 `docs/checks/pytest-ip.txt`）：
 
 ```
-78 passed, 1 skipped in ~5s
+collected 98 items
+97 passed, 1 skipped in ~6s
 ```
+
+其中 75 个是接口 × 角色矩阵格，其余为隔离/审计/签名/分页/反向对照等用例。
 
 （1 skipped 是 `test_workflow_lint`：本机未安装 actionlint 时跳过，工作流文件仍会被检查存在性；
 CI 或装有 actionlint 的环境会自动 lint。）
@@ -71,9 +77,10 @@ python tools/gen_coverage_table.py
 
 | 测试 | 断言内容 | 预期 |
 | --- | --- | --- |
-| `test_permission_matrix.py::test_matrix[<接口>@<角色>]` | 12 接口 × 5 角色 = 60 格矩阵 | 每格返回期望状态码 |
+| `test_permission_matrix.py::test_matrix[<接口>@<角色>]` | 15 接口 × 5 角色 = 75 格矩阵 | 每格返回期望状态码 |
 | `test_permission_matrix.py::test_readonly_role_cannot_write` | 只读角色调所有写接口 | 一律 403 |
-| `test_isolation.py::test_unauth_401_not_403` | 未登录访问所有接口 | 一律 401 |
+| `test_isolation.py::test_unauth_401_not_403` | 未登录/无凭据访问全部 15 接口 | 一律 401 |
+| `test_isolation.py::test_x_user_id_header_rejected_outside_test_mode` | 非测试模式下带 X-User-Id 头 | 401（头被忽略） |
 | `test_isolation.py::test_cross_org_404` | 跨 org 访问他人资源 | 一律 404 |
 | `test_isolation.py::test_cross_site_404` | 同 org 跨 site | 404 |
 | `test_isolation.py::test_404_bodies_identical` | 越权 vs 不存在 | 响应体逐字节相同 |
@@ -109,6 +116,7 @@ python tools/gen_coverage_table.py
 | `IP_LINK_TTL_SECONDS` | 签名链接有效期（默认 3600） |
 | `IP_PAGE_LIMIT_MAX` / `IP_PAGE_LIMIT_DEFAULT` | 分页上限 / 默认（默认 100 / 20） |
 | `IP_STORAGE_PREFIX` | 对象存储 key 前缀 |
+| `TEST_MODE` | 仅测试用：为 `1` 时才信任 `X-User-Id` 身份头（缺省/其他值一律不信任） |
 
 ## 8. 与 PostgreSQL 的差异点与避开方式
 
@@ -118,9 +126,19 @@ python tools/gen_coverage_table.py
 - **`JSONB` / `pgvector`**：本单不存储向量，字段用基础类型。
 - **时区列**：`DateTime(timezone=True)` 在 SQLite 下退化为无时区字符串；链接过期判定统一用 UTC 时间戳（`exp`），不依赖列类型的时区语义，故不受影响。
 
-## 9. 如何新增接口到矩阵
+## 9. 身份桩的安全边界（TEST_MODE）
+
+`app/main.py::auth` 里的 `X-User-Id` 头是**仅供本单本地测试**的身份注入钩子，不是真实鉴权：
+
+- 只有当环境变量 `TEST_MODE=1` 时才读取该头；否则**一律忽略**，请求按未登录处理（401）。
+- 因此即使误把本桩部署到测试环境之外，也无法用该头提权；真实鉴权由 S2-IAM 提供。
+- 本桩只用于本地内存进程内的矩阵测试，不对外发布、不暴露公网地址、不连任何中间件。
+- 断言见 `tests/ip/test_isolation.py::test_x_user_id_header_rejected_outside_test_mode`。
+
+## 10. 如何新增接口到矩阵
 
 1. 在 `app/main.py` 加路由。
-2. 在 `app/registry.py` 的 `PRIMARY_ENDPOINTS` 增加一条 `Endpoint`（或 `SPECIAL_ENDPOINTS` 若不进角色矩阵）。
+2. 在 `app/registry.py` 的 `PRIMARY_ENDPOINTS` 增加一条 `Endpoint`（`credential` 取 session/token/hmac；
+   `in_rollup=False` 表示不进 8 类资源汇总表但仍进 75 格明细矩阵）。
 3. 在 `tests/ip/support.py::_BODIES` 补请求体（写接口）。
 此时 `test_no_untested_ip_route` 与矩阵参数化会自动覆盖；再跑 `python tools/gen_coverage_table.py` 刷新覆盖率表。

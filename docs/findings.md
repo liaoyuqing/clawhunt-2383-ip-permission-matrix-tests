@@ -5,9 +5,13 @@
 
 ## 已符合（有断言证明）
 
+矩阵覆盖：全部 **15 条 `/api/ip/*` 接口 × 5 个角色 = 75 格**，由 `tools/gen_coverage_table.py` 从 pytest 收集结果生成，缺口 0。
+
+
 | # | 检查点 | 期望 | 见证用例 |
 | --- | --- | --- | --- |
-| 1 | 未登录 | 401（不是 403） | `test_isolation.py::test_unauth_401_not_403` |
+| 1 | 未登录/无凭据（含无 token 的下载、无签名的回调） | 401（不是 403） | `test_isolation.py::test_unauth_401_not_403`（覆盖全部 15 接口） |
+| 1b | 非测试模式下的 `X-User-Id` 身份头 | 一律忽略，按未登录 401 | `test_x_user_id_header_rejected_outside_test_mode` |
 | 2 | 无权限角色调写接口 | 403 | `test_permission_matrix.py::test_readonly_role_cannot_write` |
 | 3 | 跨 org_id 访问 | 404，响应体与"不存在"逐字节相同 | `test_cross_org_404`、`test_404_bodies_identical` |
 | 4 | 跨 site_id 访问 | 404 | `test_cross_site_404` |

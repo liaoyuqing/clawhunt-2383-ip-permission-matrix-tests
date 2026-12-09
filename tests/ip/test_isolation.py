@@ -14,18 +14,32 @@ from app.main import create_app
 from app.models import Artifact, AuditLog, Confirmation, Export
 from app.registry import PRIMARY_ENDPOINTS, expected_status
 
-from .support import build_request
+from .support import build_call
 
 
 # --------------------------------------------------------------------------- AC2: 404 not 403
 def test_unauth_401_not_403(client, ip_fixtures):
+    """未登录/无凭据访问全部 15 个接口一律 401（含无 token 的下载、无签名的回调）。"""
     for ep in PRIMARY_ENDPOINTS:
-        method, url, body = build_request(ep, ip_fixtures)
-        kwargs = {}
-        if body is not None:
-            kwargs["json"] = body
-        resp = client.request(method, url, **kwargs)
+        call = build_call(ep, ip_fixtures)          # 不带任何凭据
+        headers = call.pop("headers", {})
+        resp = client.request(headers=headers, **call)
         assert resp.status_code == 401, f"{ep.key} anonymous should be 401, got {resp.status_code}"
+
+
+def test_x_user_id_header_rejected_outside_test_mode(client, as_role):
+    """安全边界：非测试模式（TEST_MODE 不为 1）一律不信任 X-User-Id 头。"""
+    headers = as_role("supervisor")
+    monkeypatch_ok = client.get("/api/ip/projects", headers=headers)
+    assert monkeypatch_ok.status_code == 200
+    import os
+    os.environ.pop("TEST_MODE", None)
+    try:
+        resp = client.get("/api/ip/projects", headers=headers)
+        assert resp.status_code == 401, resp.text
+        assert resp.json()["error"] == "unauthorized"
+    finally:
+        os.environ["TEST_MODE"] = "1"
 
 
 def test_cross_org_404(client, as_role, ip_fixtures):

@@ -1,10 +1,9 @@
 """Single source of truth for the /api/ip/* permission matrix.
 
-Every interface (primary data-plane interface and supplementary interface) is declared here so
-that (a) the parametrized test matrix, (b) the coverage-table generator and (c) the route-drift
-meta test all read from one place.  Adding a route without registering it here fails
-test_no_untested_ip_route; registering an interface without a matrix case fails
-test_matrix_complete.
+Every /api/ip/* interface is declared here so that (a) the parametrized test matrix, (b) the
+coverage-table generator and (c) the route-drift meta test all read from one place.  Adding a route
+without registering it here fails test_no_untested_ip_route; registering an interface without a
+matrix case fails test_matrix_complete.
 """
 from __future__ import annotations
 
@@ -31,38 +30,47 @@ class Endpoint:
     key: str           # stable interface id, e.g. "projects.list"
     method: str        # HTTP method
     path: str          # FastAPI path template
-    resource: str      # 资源中文名
+    resource: str      # 资源中文名（需求列出的 8 类资源之一）
     kind: str          # read_list | read_item | write_top | write_child | write_item | manage_child
+                       # | token_read | machine_write
     capability: str    # auth | content | manage
-    in_matrix: bool = True
+    credential: str = "session"   # session | token | hmac  -- 该接口以何为凭据
+    in_rollup: bool = True        # 是否计入「8 类资源」汇总表（机器/凭 token 接口不计入，避免汇总行失去语义）
     note: str = ""
 
 
-# 8 resources -> their interfaces (primary data-plane, part of the role matrix).
+# 8 resources -> 15 interfaces. Every /api/ip/* route is in the role matrix (15 x 5 = 75 cells).
 PRIMARY_ENDPOINTS: list[Endpoint] = [
+    # 项目
     Endpoint("projects.list", "GET", "/api/ip/projects", "项目", "read_list", "auth"),
     Endpoint("projects.create", "POST", "/api/ip/projects", "项目", "write_top", "content"),
     Endpoint("projects.update", "PATCH", "/api/ip/projects/{project_id}", "项目", "write_item", "content"),
+    # 音频
     Endpoint("audio.list", "GET", "/api/ip/audio", "音频", "read_list", "auth"),
     Endpoint("audio.create", "POST", "/api/ip/audio", "音频", "write_child", "content"),
+    # 授权
     Endpoint("consents.create", "POST", "/api/ip/consents", "授权", "write_child", "content"),
+    # 转写稿
     Endpoint("transcripts.get", "GET", "/api/ip/transcripts/{transcript_id}", "转写稿", "read_item", "auth"),
+    # 产出物
     Endpoint("artifacts.list", "GET", "/api/ip/artifacts", "产出物", "read_list", "auth"),
     Endpoint("artifacts.create", "POST", "/api/ip/artifacts", "产出物", "write_child", "content"),
+    Endpoint("artifacts.sign", "POST", "/api/ip/artifacts/{artifact_id}/sign", "产出物", "write_item", "content",
+             note="生成签名下载链接"),
+    Endpoint("downloads.get", "GET", "/api/ip/downloads", "产出物", "token_read", "auth", credential="token",
+             in_rollup=False, note="凭 token 下载；无 token 401，token 篡改 401，过期 403"),
+    # 敏感标记
     Endpoint("artifacts.mark_sensitive", "PATCH", "/api/ip/artifacts/{artifact_id}/sensitive", "敏感标记", "write_item", "content"),
+    # 导出
     Endpoint("exports.create", "POST", "/api/ip/exports", "导出", "manage_child", "manage"),
+    # 确认包
     Endpoint("confirmations.create", "POST", "/api/ip/confirmations", "确认包", "manage_child", "manage"),
+    Endpoint("callbacks.review", "POST", "/api/ip/callbacks/review", "确认包", "machine_write", "auth",
+             credential="hmac", in_rollup=False, note="机器对机器复核回调，凭 HMAC 签名"),
 ]
 
-# Supplementary interfaces (另测 requirements): covered by tests/ip/test_isolation.py, not by the role matrix.
-SPECIAL_ENDPOINTS: list[Endpoint] = [
-    Endpoint("artifacts.sign", "POST", "/api/ip/artifacts/{artifact_id}/sign", "签名下载", "write_item", "content", in_matrix=False,
-             note="生成签名下载链接"),
-    Endpoint("downloads.get", "GET", "/api/ip/downloads", "签名下载", "read_item", "auth", in_matrix=False,
-             note="凭 token 下载，不依赖会话角色"),
-    Endpoint("callbacks.review", "POST", "/api/ip/callbacks/review", "复核回调", "write_item", "auth", in_matrix=False,
-             note="机器对机器，凭 HMAC 签名"),
-]
+# Kept for future supplementary interfaces that intentionally stay outside the role matrix.
+SPECIAL_ENDPOINTS: list[Endpoint] = []
 
 ALL_ENDPOINTS: list[Endpoint] = PRIMARY_ENDPOINTS + SPECIAL_ENDPOINTS
 
@@ -73,9 +81,16 @@ RESOURCES: list[str] = ["项目", "音频", "授权", "转写稿", "产出物", 
 def expected_status(kind: str, role: str) -> int:
     """The single authoritative expectation for one (kind, role) cell.
 
-    2xx means "allowed" and is rendered as a check mark in the coverage table; a 4xx value is the
-    exact status the endpoint must return for that role.
+    2xx means "allowed" and is rendered as PASS in the coverage table; a 4xx value is the exact
+    status the endpoint must return for that role.
+
+    token_read / machine_write: the credential is the signed token (or the HMAC signature), not the
+    session.  With no credential at all the answer is 401 for every role, including anonymous; with a
+    valid credential the call succeeds for every role, which is exactly what a pre-signed download
+    link is for.  Bad credentials (tampered / expired) are covered in test_isolation.py.
     """
+    if kind in ("token_read", "machine_write"):
+        return 401 if role == "anonymous" else 200
     if role == "anonymous":
         return 401
     if role == "employee":                       # 只读角色
