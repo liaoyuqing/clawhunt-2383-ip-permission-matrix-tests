@@ -1,0 +1,12 @@
+# CI-equivalent run (LOCAL RERUN, not a remote GitHub Actions run)
+# Workflow: .github/workflows/ip-tests.yml (push + pull_request). It was NOT executed
+# on GitHub from this machine; the identical pytest command was run locally.
+# command: python -m pytest tests/ip -q --junitxml=reports/junit-ip.xml
+# env: APP_ENV=test TEST_SIGNING_KEY=ci-non-secret-test-key
+
+..s..................................................................... [ 87%]
+..........                                                               [100%]
+- generated xml file: .\reports\junit-ip.xml -
+
+LOCAL_EXIT_CODE=0
+SUMMARY (parsed from junit-ip.xml): tests=82 failures=0 errors=0 skipped=1

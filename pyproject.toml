@@ -1,0 +1,24 @@
+[project]
+name = "clawhunt-2383-ip-permission-matrix-tests"
+version = "1.0.0"
+description = "Permission-matrix and org/site isolation tests for the /api/ip/* interfaces of the membership-space personal-IP module."
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi==0.115.6",
+  "starlette==0.41.3",
+  "sqlalchemy==2.0.36",
+  "pydantic==2.10.3",
+  "httpx==0.28.1",
+  "pytest==8.3.4",
+]
+
+[project.optional-dependencies]
+dev = ["freezegun==1.5.1"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests/ip"]
+addopts = "-q --junitxml=reports/junit-ip.xml"
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.setuptools]
+packages = ["app"]
