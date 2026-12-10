@@ -64,8 +64,8 @@ collected 98 items
 
 其中 75 个是接口 × 角色矩阵格，其余为隔离/审计/签名/分页/反向对照等用例。
 
-（1 skipped 是 `test_workflow_lint`：本机未安装 actionlint 时跳过，工作流文件仍会被检查存在性；
-CI 或装有 actionlint 的环境会自动 lint。）
+（1 skipped 是 `test_workflow_lint`：本机与 GitHub Actions runner 都未安装 actionlint，故跳过；
+工作流文件的存在与关键命令仍由该用例断言。详见第 11 节。）
 
 生成覆盖率表（写入 `docs/coverage-matrix.md`，并打印到 stdout，见 `docs/checks/coverage-render.md`）：
 
@@ -142,3 +142,28 @@ python tools/gen_coverage_table.py
    `in_rollup=False` 表示不进 8 类资源汇总表但仍进 75 格明细矩阵）。
 3. 在 `tests/ip/support.py::_BODIES` 补请求体（写接口）。
 此时 `test_no_untested_ip_route` 与矩阵参数化会自动覆盖；再跑 `python tools/gen_coverage_table.py` 刷新覆盖率表。
+
+## 11. CI：GitHub Actions 真实运行结果（AC4 证据）
+
+`.github/workflows/ip-tests.yml`（`push` 与 `pull_request` 触发）已在 GitHub Actions **远端 runner 上真实运行并通过**：
+
+| 项 | 值 |
+| --- | --- |
+| 运行页 | https://github.com/liaoyuqing/clawhunt-2383-ip-permission-matrix-tests/actions/runs/48220731975 |
+| run id / run_number | 48220731975 / 2 |
+| event / 分支 | push / main |
+| conclusion | **success**（job pytest 全部 step success） |
+| JUnit 汇总 | tests=98 failures=0 errors=0 skipped=1（矩阵用例 75 条） |
+| 制品 | junit-ip，artifact id 16245552813，1370 bytes |
+
+证据文件（均在 `docs/checks/`）：
+
+- `docs/checks/ci-github-actions.txt` —— 运行元数据、job/step 结论、制品信息、JUnit 汇总与运行页链接的小结
+- `docs/checks/github-actions-job-48220731975.log` —— 该次运行的 job 原始日志
+- `docs/checks/junit-ip-github-actions.xml` —— 该次运行上传的 junit-ip 制品内容（原始 XML）
+
+更早一次运行同样 success：run id 48214754731（run 1，head_sha 前缀 c76f2e00，完整值见该次运行页）。
+
+**已知限制 / 补充说明**：`docs/checks/ci-run.txt` 与 `docs/checks/junit-ip.xml` 是交付机上用同一 pytest 命令的**本地等价复跑**，
+只作补充证据；AC4 的权威证据是上面那次远端运行及其两个原始文件。CI 与本地都没有安装 actionlint，
+故 `test_workflow_lint` 在两侧均 skip（用例外仍断言工作流文件存在且含关键命令）。

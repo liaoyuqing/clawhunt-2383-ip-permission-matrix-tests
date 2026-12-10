@@ -1,0 +1,65 @@
+# GitHub Actions 真实运行结果（AC4 证据）
+
+本文件记录 `.github/workflows/ip-tests.yml` 在 **GitHub Actions 远端 runner 上的真实运行结果**：
+该运行由 push 到 main 触发，不是交付机上的本地复跑。下方所有数值均取自该次运行的 API 响应、
+job 原始日志、以及该次运行上传的 junit-ip 制品；两个原始文件就在本目录：
+
+- `docs/checks/github-actions-job-48220731975.log` —— 该次运行 job 的原始日志
+- `docs/checks/junit-ip-github-actions.xml` —— 该次运行上传的 junit-ip 制品内容（原始 XML）
+
+## 1. 运行（run）
+
+- 运行页：https://github.com/liaoyuqing/clawhunt-2383-ip-permission-matrix-tests/actions/runs/48220731975
+- run id：48220731975
+- run_number：2
+- 触发事件：push（分支 main）
+- head_sha：35b5b559526a97d200c3cec33de9aaafeb9ee273
+- status：completed；conclusion：**success**
+- created_at：2026-12-09T03:25:13Z；updated_at：2026-12-09T03:25:32Z
+- runner：ubuntu-latest（GitHub 托管），主机名 runnervm5g69j
+
+## 2. job 与 step（job 名 pytest，job id 148019926213）
+
+全部 step 均为 success：
+
+1. Set up job
+2. Checkout（actions/checkout@v4，把 head_sha 35b5b55 拉到 origin/main）
+3. Set up Python 3.11（CPython 3.11.18）
+4. Install dependencies（pip install -r requirements.txt，21 个包安装成功）
+5. Run permission-matrix tests（python -m pytest tests/ip -q --junitxml=reports/junit-ip.xml）
+6. Upload JUnit report（actions/upload-artifact@v4）
+7. Post 阶段清理（Post Set up Python、Post Checkout）
+8. Complete job
+
+## 3. 该次运行上传的制品（artifact）
+
+- name：junit-ip
+- artifact id：16245552813
+- 大小：1370 bytes
+- 状态：expired=false；expires_at 2027-03-09T03:25:13Z
+- sha256 digest：`f585d1d7ba34de65b6be5adf4ede2ff805e18943631bbda929ef23b28bbd48aa`
+- 同次日志原文：`Artifact junit-ip has been successfully uploaded! Final size is 1370 bytes. Artifact ID is 16245552813`
+
+## 4. 该次运行的 JUnit 汇总（取自上面那份远端制品）
+
+```
+<testsuite name="pytest" errors="0" failures="0" skipped="1" tests="98" time="2.877" timestamp="2026-12-09T03:25:24.882978+00:00" hostname="runnervm5g69j">
+```
+
+- testcase 元素：98 个；failure 元素：0 个；error 元素：0 个；skipped 元素：1 个
+- skip 的是 `tests/ip/test_coverage_meta.py::test_workflow_lint`（runner 上未安装 actionlint，与本地一致）
+- 权限矩阵用例 `test_matrix[...]` 共 **75 条**
+- pytest 进度行（日志原文）：`..s..................................................................... [ 73%]` 与 `..........................                                               [100%]`
+- 日志原文：`- generated xml file: .../reports/junit-ip.xml -`
+
+## 5. 更早一次运行（同一工作流）
+
+- run id 48214754731（run 1），head_sha 前缀 c76f2e00（完整值见该次运行页），created 2026-12-09T02:38:53Z，conclusion success
+- 运行页：https://github.com/liaoyuqing/clawhunt-2383-ip-permission-matrix-tests/actions/runs/48214754731
+
+## 6. 与本机等价复跑的关系
+
+- `docs/checks/ci-run.txt` 是交付机上用同一 pytest 命令做的本地等价复跑，仅作补充证据（其首行已自述 LOCAL RERUN）。
+- `docs/checks/junit-ip.xml` 是那次本地复跑产生的 JUnit 文件。
+- AC4 的权威证据是本文件第 1、3、4 节加上第 1 节列出的两个原始文件（远端 job 日志 + 远端制品），不是本地复跑。
+- 两次远端运行（run 1、run 2）结论均为 success，说明工作流在 push 与后续提交上都能稳定通过。
