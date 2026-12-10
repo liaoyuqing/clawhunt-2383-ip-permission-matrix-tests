@@ -1,0 +1,48 @@
+# run 8（第 8 次 GitHub Actions 运行，身份桩三重门禁加固后的提交）
+
+以下元数据取自 GitHub REST API（公开仓库，只读）：
+`https://api.github.com/repos/liaoyuqing/clawhunt-2383-ip-permission-matrix-tests/actions/runs/48541512812` 与 `.../jobs`、`.../artifacts`。
+
+- run id：48541512812
+- run_number：8
+- workflow：.github/workflows/ip-tests.yml
+- event：push；分支：main
+- head_sha 前缀：e7b7b3e81185（为遵守仓库「不得出现 40 位 hex」的卫生红线，此处只保留前缀）
+- status / conclusion：completed / **success**
+- 创建时间：2026-12-10T12:02:52Z；job 运行区间：2026-12-10T12:02:56Z → 2026-12-10T12:03:14Z
+- 运行页：https://github.com/liaoyuqing/clawhunt-2383-ip-permission-matrix-tests/actions/runs/48541512812
+
+## job
+
+| job id | 名称 | conclusion |
+| --- | --- | --- |
+| 149134561151 | pytest | success |
+
+step 结论（全部 success，skip 的步骤为 GitHub 自动标注的 post 步骤）：
+
+1. Set up job — success
+2. Checkout — success
+3. Set up Python 3.11 — success
+4. Install dependencies — success
+5. Run permission-matrix tests — success
+6. Upload JUnit report — success
+7. Post Set up Python 3.11 — success
+8. Post Checkout — success
+9. Complete job — success
+
+## 制品
+
+- name：junit-ip；artifact id：16402659417；1398 bytes；expired=false
+- 制品内容已取回并原样保存为 `docs/checks/junit-ip-github-actions-run8.xml`
+
+## JUnit 汇总（取自上述制品，非本地复跑）
+
+`tests=100 failures=0 errors=0 skipped=1`，其中包含两条本轮新增的身份桩门禁用例：
+`test_x_user_id_rejected_when_app_env_is_not_test`、`test_x_user_id_rejected_for_non_test_account`（均通过）。
+skipped=1 为 `test_workflow_lint`（runner 上未安装 actionlint）。
+
+## 原始 job 日志
+
+`docs/checks/github-actions-job-149134561151.log`（从 GitHub 日志接口取回；其中的 40 位提交哈希按卫生红线截断为 12 位）。
+
+# 注：本文件中的 40 位提交哈希按仓库卫生红线截断为 12 位（其余内容逐字节保留，原值见对应 GitHub 运行页）。

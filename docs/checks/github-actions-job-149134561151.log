@@ -1,0 +1,281 @@
+2026-12-10T12:02:56.6863095Z Current runner version: '2.338.2'
+2026-12-10T12:02:56.6884828Z ##[group]Runner Image Provisioner
+2026-12-10T12:02:56.6885564Z Hosted Compute Agent
+2026-12-10T12:02:56.6886134Z Version: 20261111.635
+2026-12-10T12:02:56.6886691Z Commit: b8a594ea514fTRUNCATED
+2026-12-10T12:02:56.6887335Z Build Date: 2026-11-11T01:49:01Z
+2026-12-10T12:02:56.6887927Z Worker ID: {714ec715-3ea2-46e0-9d44-13015d6e0ee9}
+2026-12-10T12:02:56.6888516Z Region: eastus2
+2026-12-10T12:02:56.6889015Z Cloud: Azure
+2026-12-10T12:02:56.6889498Z ##[endgroup]
+2026-12-10T12:02:56.6890598Z ##[group]Operating System
+2026-12-10T12:02:56.6891186Z Ubuntu
+2026-12-10T12:02:56.6891666Z 26.04.1
+2026-12-10T12:02:56.6892141Z LTS
+2026-12-10T12:02:56.6892612Z ##[endgroup]
+2026-12-10T12:02:56.6893065Z ##[group]Runner Image
+2026-12-10T12:02:56.6893618Z Image: ubuntu-26.04
+2026-12-10T12:02:56.6894236Z Version: 20261129.15.1
+2026-12-10T12:02:56.6895309Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-10T12:02:56.6896553Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-10T12:02:56.6897394Z ##[endgroup]
+2026-12-10T12:02:56.6898496Z ##[group]GITHUB_TOKEN Permissions
+2026-12-10T12:02:56.6901059Z Contents: read
+2026-12-10T12:02:56.6901605Z Metadata: read
+2026-12-10T12:02:56.6902213Z Packages: read
+2026-12-10T12:02:56.6902699Z ##[endgroup]
+2026-12-10T12:02:56.6904753Z Secret source: Actions
+2026-12-10T12:02:56.6905677Z Cache mode: write
+2026-12-10T12:02:56.6906276Z Prepare workflow directory
+2026-12-10T12:02:56.7192482Z Prepare all required actions
+2026-12-10T12:02:56.7251560Z Getting action download info
+2026-12-10T12:02:57.0168754Z Download action repository 'actions/checkout@v4' (SHA:11d5960a3267TRUNCATED)
+2026-12-10T12:02:57.1547417Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951TRUNCATED)
+2026-12-10T12:02:57.2506381Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6TRUNCATED)
+2026-12-10T12:02:57.4847696Z Complete job name: pytest
+2026-12-10T12:02:57.5595908Z ##[group]Run actions/checkout@v4
+2026-12-10T12:02:57.5596631Z with:
+2026-12-10T12:02:57.5597159Z   repository: liaoyuqing/clawhunt-2383-ip-permission-matrix-tests
+2026-12-10T12:02:57.5600787Z   token: ***
+2026-12-10T12:02:57.5601170Z   ssh-strict: true
+2026-12-10T12:02:57.5601548Z   ssh-user: git
+2026-12-10T12:02:57.5601943Z   persist-credentials: true
+2026-12-10T12:02:57.5602373Z   clean: true
+2026-12-10T12:02:57.5602753Z   sparse-checkout-cone-mode: true
+2026-12-10T12:02:57.5603210Z   fetch-depth: 1
+2026-12-10T12:02:57.5603581Z   fetch-tags: false
+2026-12-10T12:02:57.5603957Z   show-progress: true
+2026-12-10T12:02:57.5604487Z   lfs: false
+2026-12-10T12:02:57.5604851Z   submodules: false
+2026-12-10T12:02:57.5605286Z   set-safe-directory: true
+2026-12-10T12:02:57.5605729Z   allow-unsafe-pr-checkout: false
+2026-12-10T12:02:57.5606349Z ##[endgroup]
+2026-12-10T12:02:57.7803404Z Syncing repository: liaoyuqing/clawhunt-2383-ip-permission-matrix-tests
+2026-12-10T12:02:57.7806236Z ##[group]Getting Git version info
+2026-12-10T12:02:57.7807802Z Working directory is '/home/runner/work/clawhunt-2383-ip-permission-matrix-tests/clawhunt-2383-ip-permission-matrix-tests'
+2026-12-10T12:02:57.7809297Z [command]/usr/bin/git version
+2026-12-10T12:02:57.7841192Z git version 2.56.1
+2026-12-10T12:02:57.7860739Z ##[endgroup]
+2026-12-10T12:02:57.7873848Z Temporarily overriding HOME='/home/runner/work/_temp/14f9bdec-1ea0-417b-9b21-9a16ac859e1b' before making global git config changes
+2026-12-10T12:02:57.7876689Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-10T12:02:57.7879472Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/clawhunt-2383-ip-permission-matrix-tests/clawhunt-2383-ip-permission-matrix-tests
+2026-12-10T12:02:57.7938756Z Deleting the contents of '/home/runner/work/clawhunt-2383-ip-permission-matrix-tests/clawhunt-2383-ip-permission-matrix-tests'
+2026-12-10T12:02:57.7941919Z ##[group]Initializing the repository
+2026-12-10T12:02:57.7947553Z [command]/usr/bin/git init /home/runner/work/clawhunt-2383-ip-permission-matrix-tests/clawhunt-2383-ip-permission-matrix-tests
+2026-12-10T12:02:57.8025396Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-10T12:02:57.8026693Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-10T12:02:57.8028055Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-10T12:02:57.8029069Z hint: call:
+2026-12-10T12:02:57.8030223Z hint:
+2026-12-10T12:02:57.8031154Z hint: 	git config --global init.defaultBranch <name>
+2026-12-10T12:02:57.8031911Z hint:
+2026-12-10T12:02:57.8032927Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-10T12:02:57.8034563Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-10T12:02:57.8035801Z hint:
+2026-12-10T12:02:57.8036564Z hint: 	git branch -m <name>
+2026-12-10T12:02:57.8037443Z hint:
+2026-12-10T12:02:57.8038559Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-10T12:02:57.8041052Z Initialized empty Git repository in /home/runner/work/clawhunt-2383-ip-permission-matrix-tests/clawhunt-2383-ip-permission-matrix-tests/.git/
+2026-12-10T12:02:57.8050285Z [command]/usr/bin/git remote add origin https://github.com/liaoyuqing/clawhunt-2383-ip-permission-matrix-tests
+2026-12-10T12:02:57.8098682Z ##[endgroup]
+2026-12-10T12:02:57.8099862Z ##[group]Disabling automatic garbage collection
+2026-12-10T12:02:57.8101684Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-10T12:02:57.8134582Z ##[endgroup]
+2026-12-10T12:02:57.8135567Z ##[group]Setting up auth
+2026-12-10T12:02:57.8140125Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-10T12:02:57.8180309Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-10T12:02:57.8575899Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-10T12:02:57.8614372Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-10T12:02:57.8875683Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-10T12:02:57.8906364Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-10T12:02:57.9150400Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-10T12:02:57.9351794Z ##[endgroup]
+2026-12-10T12:02:57.9359537Z ##[group]Fetching the repository
+2026-12-10T12:02:57.9361192Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +e7b7b3e81185TRUNCATED:refs/remotes/origin/main
+2026-12-10T12:02:58.1554466Z From https://github.com/liaoyuqing/clawhunt-2383-ip-permission-matrix-tests
+2026-12-10T12:02:58.1556195Z  * [new ref]         e7b7b3e81185TRUNCATED -> origin/main
+2026-12-10T12:02:58.1565570Z ##[endgroup]
+2026-12-10T12:02:58.1566596Z ##[group]Determining the checkout info
+2026-12-10T12:02:58.1567576Z ##[endgroup]
+2026-12-10T12:02:58.1568257Z [command]/usr/bin/git sparse-checkout disable
+2026-12-10T12:02:58.1613161Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-10T12:02:58.1642313Z ##[group]Checking out the ref
+2026-12-10T12:02:58.1646242Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-10T12:02:58.1759939Z Switched to a new branch 'main'
+2026-12-10T12:02:58.1763780Z branch 'main' set up to track 'origin/main'.
+2026-12-10T12:02:58.1769841Z ##[endgroup]
+2026-12-10T12:02:58.1808839Z [command]/usr/bin/git log -1 --format=%H
+2026-12-10T12:02:58.1830494Z e7b7b3e81185TRUNCATED
+2026-12-10T12:02:58.2147806Z ##[group]Run actions/setup-python@v5
+2026-12-10T12:02:58.2148736Z with:
+2026-12-10T12:02:58.2149394Z   python-version: 3.11
+2026-12-10T12:02:58.2150155Z   check-latest: false
+2026-12-10T12:02:58.2157659Z   token: ***
+2026-12-10T12:02:58.2158361Z   update-environment: true
+2026-12-10T12:02:58.2159202Z   allow-prereleases: false
+2026-12-10T12:02:58.2160000Z   freethreaded: false
+2026-12-10T12:02:58.2160726Z ##[endgroup]
+2026-12-10T12:02:58.3357689Z ##[group]Installed versions
+2026-12-10T12:02:58.3856952Z (node:2187) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-10T12:02:58.3860161Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-10T12:02:58.3862059Z Successfully set up CPython (3.11.18)
+2026-12-10T12:02:58.3866389Z ##[endgroup]
+2026-12-10T12:02:58.4075762Z ##[group]Run python -m pip install --upgrade pip
+2026-12-10T12:02:58.4077598Z [36;1mpython -m pip install --upgrade pip[0m
+2026-12-10T12:02:58.4079055Z [36;1mpip install -r requirements.txt[0m
+2026-12-10T12:02:58.4263056Z shell: /usr/bin/bash -e {0}
+2026-12-10T12:02:58.4263988Z env:
+2026-12-10T12:02:58.4265123Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-10T12:02:58.4266635Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-10T12:02:58.4268129Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-10T12:02:58.4269476Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-10T12:02:58.4270838Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-10T12:02:58.4272205Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-10T12:02:58.4273378Z ##[endgroup]
+2026-12-10T12:03:01.4748419Z Requirement already satisfied: pip in /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages (26.3)
+2026-12-10T12:03:01.5495870Z Collecting pip
+2026-12-10T12:03:01.5856095Z   Downloading pip-26.3.1-py3-none-any.whl.metadata (4.6 kB)
+2026-12-10T12:03:01.5962289Z Downloading pip-26.3.1-py3-none-any.whl (2.0 MB)
+2026-12-10T12:03:01.6507512Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.0/2.0 MB 62.7 MB/s  0:00:00
+2026-12-10T12:03:01.9526208Z Installing collected packages: pip
+2026-12-10T12:03:01.9527004Z   Attempting uninstall: pip
+2026-12-10T12:03:01.9538148Z     Found existing installation: pip 26.3
+2026-12-10T12:03:02.0191324Z     Uninstalling pip-26.3:
+2026-12-10T12:03:02.0242119Z       Successfully uninstalled pip-26.3
+2026-12-10T12:03:02.9972377Z Successfully installed pip-26.3.1
+2026-12-10T12:03:03.4588899Z Collecting fastapi==0.115.6 (from -r requirements.txt (line 1))
+2026-12-10T12:03:03.4918252Z   Downloading fastapi-0.115.6-py3-none-any.whl.metadata (27 kB)
+2026-12-10T12:03:03.5250364Z Collecting starlette==0.41.3 (from -r requirements.txt (line 2))
+2026-12-10T12:03:03.5328018Z   Downloading starlette-0.41.3-py3-none-any.whl.metadata (6.0 kB)
+2026-12-10T12:03:03.7551648Z Collecting sqlalchemy==2.0.36 (from -r requirements.txt (line 3))
+2026-12-10T12:03:03.7634448Z   Downloading SQLAlchemy-2.0.36-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (9.7 kB)
+2026-12-10T12:03:03.8525533Z Collecting pydantic==2.10.3 (from -r requirements.txt (line 4))
+2026-12-10T12:03:03.8635358Z   Downloading pydantic-2.10.3-py3-none-any.whl.metadata (172 kB)
+2026-12-10T12:03:03.9077955Z Collecting httpx==0.28.1 (from -r requirements.txt (line 5))
+2026-12-10T12:03:03.9155622Z   Downloading httpx-0.28.1-py3-none-any.whl.metadata (7.1 kB)
+2026-12-10T12:03:03.9381825Z Collecting pytest==8.3.4 (from -r requirements.txt (line 6))
+2026-12-10T12:03:03.9462866Z   Downloading pytest-8.3.4-py3-none-any.whl.metadata (7.5 kB)
+2026-12-10T12:03:03.9768314Z Collecting freezegun==1.5.1 (from -r requirements.txt (line 7))
+2026-12-10T12:03:03.9846758Z   Downloading freezegun-1.5.1-py3-none-any.whl.metadata (11 kB)
+2026-12-10T12:03:04.0055904Z Collecting typing-extensions>=4.8.0 (from fastapi==0.115.6->-r requirements.txt (line 1))
+2026-12-10T12:03:04.0135060Z   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+2026-12-10T12:03:04.0518381Z Collecting anyio<5,>=3.4.0 (from starlette==0.41.3->-r requirements.txt (line 2))
+2026-12-10T12:03:04.0600451Z   Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+2026-12-10T12:03:04.0763534Z Collecting annotated-types>=0.6.0 (from pydantic==2.10.3->-r requirements.txt (line 4))
+2026-12-10T12:03:04.0854292Z   Downloading annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+2026-12-10T12:03:04.5709951Z Collecting pydantic-core==2.27.1 (from pydantic==2.10.3->-r requirements.txt (line 4))
+2026-12-10T12:03:04.5804746Z   Downloading pydantic_core-2.27.1-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (6.6 kB)
+2026-12-10T12:03:04.7086115Z Collecting greenlet!=0.4.17 (from sqlalchemy==2.0.36->-r requirements.txt (line 3))
+2026-12-10T12:03:04.7161810Z   Downloading greenlet-3.5.6-cp311-cp311-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl.metadata (3.8 kB)
+2026-12-10T12:03:04.7415838Z Collecting certifi (from httpx==0.28.1->-r requirements.txt (line 5))
+2026-12-10T12:03:04.7491251Z   Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+2026-12-10T12:03:04.7654692Z Collecting httpcore==1.* (from httpx==0.28.1->-r requirements.txt (line 5))
+2026-12-10T12:03:04.7742431Z   Downloading httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+2026-12-10T12:03:04.7909301Z Collecting idna (from httpx==0.28.1->-r requirements.txt (line 5))
+2026-12-10T12:03:04.7986094Z   Downloading idna-3.21-py3-none-any.whl.metadata (7.2 kB)
+2026-12-10T12:03:04.8134221Z Collecting iniconfig (from pytest==8.3.4->-r requirements.txt (line 6))
+2026-12-10T12:03:04.8215465Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-12-10T12:03:04.8384998Z Collecting packaging (from pytest==8.3.4->-r requirements.txt (line 6))
+2026-12-10T12:03:04.8458978Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-12-10T12:03:04.8596915Z Collecting pluggy<2,>=1.5 (from pytest==8.3.4->-r requirements.txt (line 6))
+2026-12-10T12:03:04.8670371Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-12-10T12:03:04.8825338Z Collecting python-dateutil>=2.7 (from freezegun==1.5.1->-r requirements.txt (line 7))
+2026-12-10T12:03:04.8905245Z   Downloading python_dateutil-4.0.0-py3-none-any.whl.metadata (7.3 kB)
+2026-12-10T12:03:04.9260055Z Collecting h11>=0.16 (from httpcore==1.*->httpx==0.28.1->-r requirements.txt (line 5))
+2026-12-10T12:03:04.9334007Z   Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+2026-12-10T12:03:04.9517766Z Collecting tzdata (from python-dateutil>=2.7->freezegun==1.5.1->-r requirements.txt (line 7))
+2026-12-10T12:03:04.9596148Z   Downloading tzdata-2026.6-py2.py3-none-any.whl.metadata (1.4 kB)
+2026-12-10T12:03:04.9735595Z Downloading fastapi-0.115.6-py3-none-any.whl (94 kB)
+2026-12-10T12:03:04.9838646Z Downloading starlette-0.41.3-py3-none-any.whl (73 kB)
+2026-12-10T12:03:04.9937593Z Downloading pydantic-2.10.3-py3-none-any.whl (456 kB)
+2026-12-10T12:03:05.0145991Z Downloading SQLAlchemy-2.0.36-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (3.2 MB)
+2026-12-10T12:03:05.0510441Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.2/3.2 MB 91.0 MB/s  0:00:00
+2026-12-10T12:03:05.0605808Z Downloading httpx-0.28.1-py3-none-any.whl (73 kB)
+2026-12-10T12:03:05.0700988Z Downloading pytest-8.3.4-py3-none-any.whl (343 kB)
+2026-12-10T12:03:05.0954961Z Downloading freezegun-1.5.1-py3-none-any.whl (17 kB)
+2026-12-10T12:03:05.1217203Z Downloading pydantic_core-2.27.1-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (2.1 MB)
+2026-12-10T12:03:05.1405227Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.1/2.1 MB 112.3 MB/s  0:00:00
+2026-12-10T12:03:05.1482845Z Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+2026-12-10T12:03:05.1751451Z Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+2026-12-10T12:03:05.1846922Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-10T12:03:05.1939296Z Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+2026-12-10T12:03:05.2030221Z Downloading greenlet-3.5.6-cp311-cp311-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (624 kB)
+2026-12-10T12:03:05.2080378Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 624.4/624.4 kB 119.0 MB/s  0:00:00
+2026-12-10T12:03:05.2159237Z Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+2026-12-10T12:03:05.2263254Z Downloading idna-3.21-py3-none-any.whl (69 kB)
+2026-12-10T12:03:05.2472243Z Downloading python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+2026-12-10T12:03:05.2574437Z Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-10T12:03:05.2670101Z Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+2026-12-10T12:03:05.2765788Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-10T12:03:05.2872926Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-10T12:03:05.2976672Z Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+2026-12-10T12:03:05.4062408Z Installing collected packages: tzdata, typing-extensions, pluggy, packaging, iniconfig, idna, h11, greenlet, certifi, annotated-types, sqlalchemy, python-dateutil, pytest, pydantic-core, httpcore, anyio, starlette, pydantic, httpx, freezegun, fastapi
+2026-12-10T12:03:07.2407052Z 
+2026-12-10T12:03:07.2419635Z Successfully installed annotated-types-0.8.0 anyio-4.16.0 certifi-2026.11.20 fastapi-0.115.6 freezegun-1.5.1 greenlet-3.5.6 h11-0.16.0 httpcore-1.0.9 httpx-0.28.1 idna-3.21 iniconfig-2.3.1 packaging-26.4 pluggy-1.7.0 pydantic-2.10.3 pydantic-core-2.27.1 pytest-8.3.4 python-dateutil-4.0.0 sqlalchemy-2.0.36 starlette-0.41.3 typing-extensions-4.16.0 tzdata-2026.6
+2026-12-10T12:03:07.3462180Z ##[group]Run python -m pytest tests/ip -q --junitxml=reports/junit-ip.xml
+2026-12-10T12:03:07.3462624Z [36;1mpython -m pytest tests/ip -q --junitxml=reports/junit-ip.xml[0m
+2026-12-10T12:03:07.3492554Z shell: /usr/bin/bash -e {0}
+2026-12-10T12:03:07.3492788Z env:
+2026-12-10T12:03:07.3493015Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-10T12:03:07.3493375Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-10T12:03:07.3493720Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-10T12:03:07.3494020Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-10T12:03:07.3494513Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-10T12:03:07.3494813Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-10T12:03:07.3495071Z   APP_ENV: test
+2026-12-10T12:03:07.3495236Z   TEST_MODE: 1
+2026-12-10T12:03:07.3495417Z   TEST_SIGNING_KEY: ci-non-secret-test-key
+2026-12-10T12:03:07.3495709Z ##[endgroup]
+2026-12-10T12:03:10.8792878Z ..s..................................................................... [ 72%]
+2026-12-10T12:03:11.5769359Z ............................                                             [100%]
+2026-12-10T12:03:11.8527881Z - generated xml file: /home/runner/work/clawhunt-2383-ip-permission-matrix-tests/clawhunt-2383-ip-permission-matrix-tests/reports/junit-ip.xml -
+2026-12-10T12:03:11.8584488Z ##[group]Run actions/upload-artifact@v4
+2026-12-10T12:03:11.8584738Z with:
+2026-12-10T12:03:11.8584904Z   name: junit-ip
+2026-12-10T12:03:11.8585088Z   path: reports/junit-ip.xml
+2026-12-10T12:03:11.8585299Z   if-no-files-found: warn
+2026-12-10T12:03:11.8585498Z   compression-level: 6
+2026-12-10T12:03:11.8585675Z   overwrite: false
+2026-12-10T12:03:11.8585850Z   include-hidden-files: false
+2026-12-10T12:03:11.8586043Z env:
+2026-12-10T12:03:11.8586250Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-10T12:03:11.8586607Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-10T12:03:11.8586957Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-10T12:03:11.8587267Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-10T12:03:11.8587572Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-10T12:03:11.8588067Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-10T12:03:11.8588347Z ##[endgroup]
+2026-12-10T12:03:11.9957308Z (node:2451) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-10T12:03:11.9958020Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-10T12:03:11.9994401Z With the provided path, there will be 1 file uploaded
+2026-12-10T12:03:12.0009608Z Artifact name is valid!
+2026-12-10T12:03:12.0010128Z Root directory input is valid!
+2026-12-10T12:03:12.2515429Z Beginning upload of artifact content to blob storage
+2026-12-10T12:03:12.2688212Z (node:2451) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-10T12:03:12.3172816Z Uploaded bytes 1398
+2026-12-10T12:03:12.3351116Z Finished uploading artifact content to blob storage!
+2026-12-10T12:03:12.3351969Z SHA256 digest of uploaded artifact zip is 2d683daf8b55TRUNCATED
+2026-12-10T12:03:12.3352705Z Finalizing artifact upload
+2026-12-10T12:03:12.7225434Z Artifact junit-ip.zip successfully finalized. Artifact ID 16402659417
+2026-12-10T12:03:12.7226283Z Artifact junit-ip has been successfully uploaded! Final size is 1398 bytes. Artifact ID is 16402659417
+2026-12-10T12:03:12.7227929Z Artifact download URL: https://github.com/liaoyuqing/clawhunt-2383-ip-permission-matrix-tests/actions/runs/48541512812/artifacts/16402659417
+2026-12-10T12:03:12.8061947Z Post job cleanup.
+2026-12-10T12:03:12.9059789Z (node:2466) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-10T12:03:12.9060379Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-10T12:03:12.9284802Z Post job cleanup.
+2026-12-10T12:03:13.0059669Z [command]/usr/bin/git version
+2026-12-10T12:03:13.0106226Z git version 2.56.1
+2026-12-10T12:03:13.0150134Z Temporarily overriding HOME='/home/runner/work/_temp/a6306120-b259-402e-8e4e-097c45191bd0' before making global git config changes
+2026-12-10T12:03:13.0184915Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-10T12:03:13.0188555Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/clawhunt-2383-ip-permission-matrix-tests/clawhunt-2383-ip-permission-matrix-tests
+2026-12-10T12:03:13.0498126Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-10T12:03:13.0548222Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-10T12:03:13.0902452Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-10T12:03:13.0929522Z http.https://github.com/.extraheader
+2026-12-10T12:03:13.0940322Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-10T12:03:13.0974247Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-10T12:03:13.1233206Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-10T12:03:13.1265881Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-10T12:03:13.1672819Z Cleaning up orphan processes
+2026-12-10T12:03:13.2018079Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+# 注：本文件中的 40 位提交哈希按仓库卫生红线截断为 12 位（其余内容逐字节保留，原值见对应 GitHub 运行页）。
