@@ -149,17 +149,19 @@ python tools/gen_coverage_table.py
 
 | 项 | 值 |
 | --- | --- |
-| 运行页 | https://github.com/liaoyuqing/clawhunt-2383-ip-permission-matrix-tests/actions/runs/48530935004 |
-| run id / run_number | 48530935004 / 4 |
+| 运行页 | https://github.com/liaoyuqing/clawhunt-2383-ip-permission-matrix-tests/actions/runs/48533332349 |
+| run id / run_number | 48533332349 / 5 |
 | event / 分支 | push / main |
-| head_sha | bf164b17…（引入 run 3 证据文档的那次提交） |
+| head_sha | a7eee038…（引入 run 4 证据文档的那次提交） |
 | conclusion | **success**（job `pytest` 全部 step success） |
 | JUnit 汇总 | tests=98 failures=0 errors=0 skipped=1（矩阵用例 75 条） |
-| 制品 | junit-ip，artifact id 16398339120，1341 bytes |
+| 制品 | junit-ip，artifact id 16399976559，1333 bytes |
 
 证据文件（均在 `docs/checks/`）：
 
-- `docs/checks/ci-github-actions.txt` —— 四次远端运行的元数据、job/step 结论、制品信息、JUnit 汇总与运行页链接的小结
+- `docs/checks/ci-github-actions.txt` —— 五次远端运行的元数据、job/step 结论、制品信息、JUnit 汇总与运行页链接的小结
+- `docs/checks/github-actions-job-149106117484.log` —— run 5 的 job 原始日志
+- `docs/checks/junit-ip-github-actions-run5.xml` —— run 5 上传的 junit-ip 制品内容（原始 XML）
 - `docs/checks/github-actions-job-149097867907.log` —— run 4 的 job 原始日志
 - `docs/checks/junit-ip-github-actions-run4.xml` —— run 4 上传的 junit-ip 制品内容（原始 XML）
 - `docs/checks/github-actions-job-149083258169.log` —— run 3 的 job 原始日志
