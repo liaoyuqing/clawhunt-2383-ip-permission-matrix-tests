@@ -50,6 +50,33 @@ def test_matrix(client, as_role, ip_fixtures, signed_link, endpoint, role):
     )
 
 
+def test_project_update_write_permission(client, as_role, ip_fixtures):
+    """「项目」这一资源的写权限：PATCH /api/ip/projects/{project_id} 逐角色断言。
+
+    覆盖需求里的「项目」资源写权限：普通员工 403（只读）；内容编辑、主管 200（可写）；
+    其他组织的主管 404，且与访问不存在 id 的 404 响应体逐字节相同（不泄露资源存在性）。
+    """
+    ep = next(e for e in PRIMARY_ENDPOINTS if e.key == "projects.update")
+    payload = {"name": "改名后的项目（虚构）"}
+
+    def patch_as(role: str, project_id: str):
+        headers = dict(as_role(role))
+        return client.patch(f"/api/ip/projects/{project_id}", json=payload, headers=headers)
+
+    denied = patch_as("employee", ip_fixtures["project"])
+    assert denied.status_code == 403, denied.text
+    assert denied.json() == {"error": "forbidden"}
+
+    for role in ("editor", "supervisor"):
+        ok = patch_as(role, ip_fixtures["project"])
+        assert ok.status_code == 200, f"{role} should be able to update a project, got {ok.status_code}"
+
+    foreign = patch_as("other_supervisor", ip_fixtures["project"])
+    assert foreign.status_code == 404, foreign.text
+    missing = patch_as("other_supervisor", "00000000-0000-0000-0000-000000000000")
+    assert missing.status_code == 404
+    assert foreign.content == missing.content, (foreign.content, missing.content)
+
 def test_readonly_role_cannot_write(client, as_role, ip_fixtures, signed_link):
     """只读角色（普通员工）调用任一写接口一律 403（token/HMAC 类接口不属于会话写接口，单列覆盖）。"""
     for ep in PRIMARY_ENDPOINTS:

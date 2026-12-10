@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import re
 
+import pytest
+
 from app.config import get_signing_key
 from app.db import Base
 from app.main import create_app
@@ -251,9 +253,27 @@ def test_review_callback_good_signature_ok(client, session_factory):
     assert resp.status_code == 200, resp.text
 
 
-# --------------------------------------------------------------------------- 另测：分页 limit 截断
-def test_pagination_limit_clamped(client, as_role, ip_fixtures):
-    headers = as_role("employee")
-    resp = client.get("/api/ip/projects?limit=500", headers=headers)
-    assert resp.status_code == 200
-    assert resp.json()["limit"] == 100, "limit over the cap must be truncated to the cap (100)"
+# --------------------------------------------------------------------------- 另测：分页 limit 截断（覆盖全部 list 接口）
+LIST_ENDPOINTS = [ep for ep in PRIMARY_ENDPOINTS if ep.kind == "read_list"]
+
+
+@pytest.mark.parametrize("endpoint", LIST_ENDPOINTS, ids=[ep.key for ep in LIST_ENDPOINTS])
+def test_pagination_limit_clamped(client, as_role, endpoint):
+    """每个 list 接口的 limit 参数都被截断到上限值 100；limit=1 时按 1 条返回。
+
+    通用断言：对 registry 里全部 read_list 接口（projects.list / audio.list / artifacts.list）
+    分别请求 limit=500 与 limit=1，检查返回的 limit 字段与条目数。
+    """
+    headers = as_role("supervisor")
+
+    over = client.get(endpoint.path + "?limit=500", headers=headers)
+    assert over.status_code == 200, over.text
+    assert over.json()["limit"] == 100, (
+        f"{endpoint.key}: limit over the cap must be truncated to the cap (100), got {over.json()['limit']}"
+    )
+    assert len(over.json()["items"]) <= 100, f"{endpoint.key}: more than 100 items returned"
+
+    one = client.get(endpoint.path + "?limit=1", headers=headers)
+    assert one.status_code == 200, one.text
+    assert one.json()["limit"] == 1, f"{endpoint.key}: limit=1 must stay 1, got {one.json()['limit']}"
+    assert len(one.json()["items"]) <= 1, f"{endpoint.key}: limit=1 returned more than one item"

@@ -58,8 +58,8 @@ python -m pytest tests/ip
 预期（本机 Python 3.11 实测，见 `docs/checks/pytest-ip.txt`）：
 
 ```
-collected 100 items
-99 passed, 1 skipped in ~5s
+collected 103 items
+102 passed, 1 skipped in ~6s
 ```
 
 其中 75 个是接口 × 角色矩阵格，其余为隔离/审计/签名/分页/反向对照等用例。
@@ -79,6 +79,7 @@ python tools/gen_coverage_table.py
 | --- | --- | --- |
 | `test_permission_matrix.py::test_matrix[<接口>@<角色>]` | 15 接口 × 5 角色 = 75 格矩阵 | 每格返回期望状态码 |
 | `test_permission_matrix.py::test_readonly_role_cannot_write` | 只读角色调所有写接口 | 一律 403 |
+| `test_permission_matrix.py::test_project_update_write_permission` | 「项目」写接口 PATCH /api/ip/projects/{id} 逐角色 | 员工 403、编辑/主管 200、他 org 主管 404 且与不存在 id 的 404 逐字节相同 |
 | `test_isolation.py::test_unauth_401_not_403` | 未登录/无凭据访问全部 15 接口 | 一律 401 |
 | `test_isolation.py::test_x_user_id_header_rejected_outside_test_mode` | 非测试模式（无 `TEST_MODE=1`）下带 X-User-Id 头 | 401（头被忽略） |
 | `test_isolation.py::test_x_user_id_rejected_when_app_env_is_not_test` | `TEST_MODE=1` 但 `APP_ENV=staging` 时带 X-User-Id 头 | 401（头被忽略） |
@@ -94,7 +95,7 @@ python tools/gen_coverage_table.py
 | `test_isolation.py::test_storage_key_not_derived_from_project` | 对象存储 key | 含随机 UUID，不含项目 id |
 | `test_isolation.py::test_audit_written_for_three_ops` | 导出/处置/确认 | 写入三条审计日志 |
 | `test_isolation.py::test_review_callback_bad_signature_401` | 回调签名错误 | 401 且不写库 |
-| `test_isolation.py::test_pagination_limit_clamped` | limit=500 | 返回 limit=100 |
+| `test_isolation.py::test_pagination_limit_clamped[<list 接口>]` | 三个 list 接口（projects/audio/artifacts）参数化 | limit=500 → 返回 limit=100 且条目 ≤100；limit=1 → limit=1 且条目 ≤1 |
 | `test_coverage_meta.py::test_no_untested_ip_route` | `app.routes` 与注册表差集 | 为空（防漏测） |
 | `test_coverage_meta.py::test_matrix_complete` | 每个资源/接口×角色 | 全覆盖 |
 | `test_reverse_control.py` | 三个故意易感的反向对照 | 断言在坏实现下确实失败 |
@@ -185,7 +186,9 @@ python tools/gen_coverage_table.py
 
 更早两次运行同样 success：run id 48220731975（run 2，head_sha 前缀 35b5b559）、run id 48214754731（run 1，head_sha 前缀 c76f2e00）；
 全部运行记录见 https://github.com/liaoyuqing/clawhunt-2383-ip-permission-matrix-tests/actions/workflows/ip-tests.yml 。
-本轮加固后的代码提交即上表 run 8，结论 success；此后若再提交仅新增 `docs/checks/` 证据文档（不改动 `app/` 与 `tests/`），同一工作流仍会触发，其结论由交付方从 GitHub 只读 API 取回并记录在交付方 REVIEW 中，不在本仓库内伪造远端日志。
+上表 run 8 对应身份桩三重门禁加固后的提交，结论 success。
+本轮针对评审指出的两处覆盖缺口（`projects.update` 缺显式写权限用例、分页截断只测了一个 list 接口）已实改：新增 `test_project_update_write_permission`，并把 `test_pagination_limit_clamped` 参数化到 `projects.list` / `audio.list` / `artifacts.list` 三个接口并补 `limit=1` 边界，用例总数 100 → 103。
+该提交同样触发本工作流；其运行结论、job 日志与 JUnit 制品由交付方从 GitHub 只读 API 取回，记录在 `docs/checks/ci-github-actions-run10.txt` 与交付方 REVIEW 中，不在本仓库内伪造远端日志。
 
 **已知限制 / 补充说明**：`docs/checks/ci-run.txt` 与 `docs/checks/junit-ip.xml` 是交付机上用同一 pytest 命令的**本地等价复跑**，
 只作补充证据；AC4 的权威证据是上面的远端运行及其原始日志与制品。CI 与本地都没有安装 actionlint，
