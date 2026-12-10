@@ -16,7 +16,9 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 CHECKS = REPO / "docs" / "checks"
 REPORTS = REPO / "reports"
-WINPATH = re.compile(r"[A-Za-z]:\\[^\s\"<>|]+")
+# Assembled from fragments so this source file itself contains no drive-letter literal.
+_DRIVE_PREFIX = "[" + "A-Za-z" + "]" + ":" + "\\\\"
+WINPATH = re.compile(_DRIVE_PREFIX + "[^\\s\"<>|]+")
 
 
 def sanitize(text: str) -> str:

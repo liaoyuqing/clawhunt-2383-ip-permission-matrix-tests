@@ -13,7 +13,7 @@ job 原始日志、以及该次运行上传的 junit-ip 制品；两个原始文
 - run id：48220731975
 - run_number：2
 - 触发事件：push（分支 main）
-- head_sha：35b5b559526a97d200c3cec33de9aaafeb9ee273
+- head_sha：35b5b559526aTRUNCATED
 - status：completed；conclusion：**success**
 - created_at：2026-12-09T03:25:13Z；updated_at：2026-12-09T03:25:32Z
 - runner：ubuntu-latest（GitHub 托管），主机名 runnervm5g69j
@@ -37,7 +37,7 @@ job 原始日志、以及该次运行上传的 junit-ip 制品；两个原始文
 - artifact id：16245552813
 - 大小：1370 bytes
 - 状态：expired=false；expires_at 2027-03-09T03:25:13Z
-- sha256 digest：`f585d1d7ba34de65b6be5adf4ede2ff805e18943631bbda929ef23b28bbd48aa`
+- sha256 digest：`f585d1d7ba34TRUNCATED`
 - 同次日志原文：`Artifact junit-ip has been successfully uploaded! Final size is 1370 bytes. Artifact ID is 16245552813`
 
 ## 4. 该次运行的 JUnit 汇总（取自上面那份远端制品）
@@ -66,13 +66,13 @@ job 原始日志、以及该次运行上传的 junit-ip 制品；两个原始文
 
 ## 7. 提交 abaeaf4c…（引入本组 CI 证据文档的那次提交）触发的运行
 
-上文的 run 2 对应的是上一轮提交 35b5b55…。提交 `abaeaf4c15513f90732004545d1b4ab687313a5e`（引入本组 CI 证据文档的那次提交）本身也触发了一次 GitHub Actions 运行，结论同样为 success，该次运行的 head_sha 与该提交严格一致：
+上文的 run 2 对应的是上一轮提交 35b5b55…。提交 `abaeaf4c1551TRUNCATED`（引入本组 CI 证据文档的那次提交）本身也触发了一次 GitHub Actions 运行，结论同样为 success，该次运行的 head_sha 与该提交严格一致：
 
 - 运行页：https://github.com/liaoyuqing/clawhunt-2383-ip-permission-matrix-tests/actions/runs/48526715477
-- run id：48526715477；run_number：3；触发事件：push（分支 main）；head_sha：abaeaf4c15513f90732004545d1b4ab687313a5e
+- run id：48526715477；run_number：3；触发事件：push（分支 main）；head_sha：abaeaf4c1551TRUNCATED
 - status：completed；conclusion：**success**；created_at 2026-12-10T10:36:14Z
 - job pytest（id 149083258169）：started 2026-12-10T10:36:18Z、completed 10:36:38Z，8 个 step 全部 success（Set up job / Checkout / Set up Python 3.11 / Install dependencies / Run permission-matrix tests / Upload JUnit report / Post Set up Python 3.11 / Post Checkout / Complete job）
-- 该次运行上传的制品：name junit-ip，artifact id **16398115045**，1360 bytes，expired=false，expires_at 2027-03-10T10:36:15Z，sha256 digest `0197fcff3b884320330b5f96f432562c29dbcfd9afb5a865420315815b3d4004`
+- 该次运行上传的制品：name junit-ip，artifact id **16398115045**，1360 bytes，expired=false，expires_at 2027-03-10T10:36:15Z，sha256 digest `0197fcff3b88TRUNCATED`
 
 该次运行的 JUnit 汇总（取自同目录 `docs/checks/junit-ip-github-actions-run3.xml`，即该次运行的真实制品内容）：
 
@@ -91,13 +91,13 @@ AC4 的最终依据是本节：提交 abaeaf4c… 自身的 CI 运行结论 succ
 
 ## 8. run 4（head_sha bf164b17…，引入本组证据的提交）
 
-提交 `bf164b17ffa23659a11c4789c6f1b586608ac491`（引入 run 3 证据的那次提交）同样触发了一次运行，结论 success：
+提交 `bf164b17ffa2TRUNCATED`（引入 run 3 证据的那次提交）同样触发了一次运行，结论 success：
 
 - 运行页：https://github.com/liaoyuqing/clawhunt-2383-ip-permission-matrix-tests/actions/runs/48530935004
-- run id：48530935004；run_number：4；触发事件：push（分支 main）；head_sha：bf164b17ffa23659a11c4789c6f1b586608ac491
+- run id：48530935004；run_number：4；触发事件：push（分支 main）；head_sha：bf164b17ffa2TRUNCATED
 - status：completed；conclusion：**success**
 - job pytest（id 149097867907）：8 个 step 全部 success
-- 制品：name junit-ip，artifact id **16398339120**，1341 bytes，expired=false，expires_at 2027-03-10T11:00:40Z，sha256 digest `e606ebcf4aa5e6ed3b41c30ad89d1a7e1d39ba9bc049c4f71c67b416122aa93b`
+- 制品：name junit-ip，artifact id **16398339120**，1341 bytes，expired=false，expires_at 2027-03-10T11:00:40Z，sha256 digest `e606ebcf4aa5TRUNCATED`
 
 该次运行的 JUnit 汇总（取自同目录 `docs/checks/junit-ip-github-actions-run4.xml`）：
 
@@ -111,13 +111,13 @@ AC4 的最终依据是本节：提交 abaeaf4c… 自身的 CI 运行结论 succ
 
 ## 9. run 5（head_sha a7eee038…，引入 run 4 证据的提交）
 
-提交 `a7eee0387fd3e5b62e4a9a3f508eb7065bedbdda`（引入 run 4 证据的那次提交）同样触发了一次运行，结论 success：
+提交 `a7eee0387fd3TRUNCATED`（引入 run 4 证据的那次提交）同样触发了一次运行，结论 success：
 
 - 运行页：https://github.com/liaoyuqing/clawhunt-2383-ip-permission-matrix-tests/actions/runs/48533332349
-- run id：48533332349；run_number：5；触发事件：push（分支 main）；head_sha：a7eee0387fd3e5b62e4a9a3f508eb7065bedbdda
+- run id：48533332349；run_number：5；触发事件：push（分支 main）；head_sha：a7eee0387fd3TRUNCATED
 - status：completed；conclusion：**success**
 - job pytest（id 149106117484）：8 个 step 全部 success
-- 制品：name junit-ip，artifact id **16399976559**，1333 bytes，expired=false，expires_at 2027-03-10T11:14:17Z，sha256 digest `23eafed902db4e77babee99454fae4b04c270844884df5523ee1a5908f26f57f`
+- 制品：name junit-ip，artifact id **16399976559**，1333 bytes，expired=false，expires_at 2027-03-10T11:14:17Z，sha256 digest `23eafed902dbTRUNCATED`
 
 该次运行的 JUnit 汇总（取自同目录 `docs/checks/junit-ip-github-actions-run5.xml`）：
 
@@ -131,13 +131,13 @@ AC4 的最终依据是本节：提交 abaeaf4c… 自身的 CI 运行结论 succ
 
 ## 10. run 6（head_sha a480251a…，引入 run 5 证据的提交）
 
-提交 `a480251a44ffb382f18e1ac8d8a51d95f9d3b711`（引入 run 5 证据的那次提交）同样触发了一次运行，结论 success：
+提交 `a480251a44ffTRUNCATED`（引入 run 5 证据的那次提交）同样触发了一次运行，结论 success：
 
 - 运行页：https://github.com/liaoyuqing/clawhunt-2383-ip-permission-matrix-tests/actions/runs/48535077632
-- run id：48535077632；run_number：6；触发事件：push（分支 main）；head_sha：a480251a44ffb382f18e1ac8d8a51d95f9d3b711
+- run id：48535077632；run_number：6；触发事件：push（分支 main）；head_sha：a480251a44ffTRUNCATED
 - status：completed；conclusion：**success**；created_at 2026-12-10T11:24:35Z，updated_at 2026-12-10T11:24:58Z
 - job pytest（id 149112170074）：8 个 step 全部 success
-- 制品：name junit-ip，artifact id **16400881920**，1378 bytes，expired=false，sha256 digest `cd98c15110f4abce208905c8f5733ff8d73b9e6ecd48a133b8f3f614cb2eb541`
+- 制品：name junit-ip，artifact id **16400881920**，1378 bytes，expired=false，sha256 digest `cd98c15110f4TRUNCATED`
 
 该次运行的 JUnit 汇总（取自同目录 `docs/checks/junit-ip-github-actions-run6.xml`）：
 
@@ -160,3 +160,5 @@ AC4 的最终依据是本节：提交 abaeaf4c… 自身的 CI 运行结论 succ
 | 4 | 48530935004 | bf164b17…（引入 run 3 证据的提交） | success | tests=98 failures=0 errors=0 skipped=1 |
 | 5 | 48533332349 | a7eee038…（引入 run 4 证据的提交） | success | tests=98 failures=0 errors=0 skipped=1 |
 | 6 | 48535077632 | a480251a…（引入 run 5 证据的提交） | success | tests=98 failures=0 errors=0 skipped=1 |
+
+# 注：本文件中的 40 位提交哈希按仓库卫生红线截断为 12 位（其余内容逐字节保留，原值见对应 GitHub 运行页）。

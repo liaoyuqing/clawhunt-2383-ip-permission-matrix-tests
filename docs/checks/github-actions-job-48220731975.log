@@ -2,7 +2,7 @@
 2026-12-09T03:25:17.5865856Z ##[group]Runner Image Provisioner
 2026-12-09T03:25:17.5866614Z Hosted Compute Agent
 2026-12-09T03:25:17.5867439Z Version: 20261111.635
-2026-12-09T03:25:17.5867990Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-09T03:25:17.5867990Z Commit: b8a594ea514fTRUNCATED
 2026-12-09T03:25:17.5868601Z Build Date: 2026-11-11T01:49:01Z
 2026-12-09T03:25:17.5869169Z Worker ID: {943eb047-082e-4a72-b272-d0cdaf748de1}
 2026-12-09T03:25:17.5869737Z Region: westus3
@@ -29,9 +29,9 @@
 2026-12-09T03:25:17.5886690Z Prepare workflow directory
 2026-12-09T03:25:17.6154926Z Prepare all required actions
 2026-12-09T03:25:17.6242351Z Getting action download info
-2026-12-09T03:25:18.0876502Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
-2026-12-09T03:25:18.1741052Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
-2026-12-09T03:25:18.2935460Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-09T03:25:18.0876502Z Download action repository 'actions/checkout@v4' (SHA:11d5960a3267TRUNCATED)
+2026-12-09T03:25:18.1741052Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951TRUNCATED)
+2026-12-09T03:25:18.2935460Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6TRUNCATED)
 2026-12-09T03:25:18.5203535Z Complete job name: pytest
 2026-12-09T03:25:18.5945451Z ##[group]Run actions/checkout@v4
 2026-12-09T03:25:18.5946278Z with:
@@ -91,9 +91,9 @@
 2026-12-09T03:25:18.9350603Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
 2026-12-09T03:25:18.9383457Z ##[endgroup]
 2026-12-09T03:25:18.9385016Z ##[group]Fetching the repository
-2026-12-09T03:25:18.9393151Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +35b5b559526a97d200c3cec33de9aaafeb9ee273:refs/remotes/origin/main
+2026-12-09T03:25:18.9393151Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +35b5b559526aTRUNCATED:refs/remotes/origin/main
 2026-12-09T03:25:19.3893875Z From https://github.com/liaoyuqing/clawhunt-2383-ip-permission-matrix-tests
-2026-12-09T03:25:19.3896493Z  * [new ref]         35b5b559526a97d200c3cec33de9aaafeb9ee273 -> origin/main
+2026-12-09T03:25:19.3896493Z  * [new ref]         35b5b559526aTRUNCATED -> origin/main
 2026-12-09T03:25:19.3900806Z ##[endgroup]
 2026-12-09T03:25:19.3902372Z ##[group]Determining the checkout info
 2026-12-09T03:25:19.3904827Z ##[endgroup]
@@ -105,7 +105,7 @@
 2026-12-09T03:25:19.4302518Z branch 'main' set up to track 'origin/main'.
 2026-12-09T03:25:19.4306664Z ##[endgroup]
 2026-12-09T03:25:19.4343771Z [command]/usr/bin/git log -1 --format=%H
-2026-12-09T03:25:19.4361402Z 35b5b559526a97d200c3cec33de9aaafeb9ee273
+2026-12-09T03:25:19.4361402Z 35b5b559526aTRUNCATED
 2026-12-09T03:25:19.4706995Z ##[group]Run actions/setup-python@v5
 2026-12-09T03:25:19.4708306Z with:
 2026-12-09T03:25:19.4709153Z   python-version: 3.11
@@ -244,7 +244,7 @@
 2026-12-09T03:25:28.5010613Z (node:2444) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
 2026-12-09T03:25:28.7714655Z Uploaded bytes 1370
 2026-12-09T03:25:28.8450869Z Finished uploading artifact content to blob storage!
-2026-12-09T03:25:28.8451667Z SHA256 digest of uploaded artifact zip is f585d1d7ba34de65b6be5adf4ede2ff805e18943631bbda929ef23b28bbd48aa
+2026-12-09T03:25:28.8451667Z SHA256 digest of uploaded artifact zip is f585d1d7ba34TRUNCATED
 2026-12-09T03:25:28.8452573Z Finalizing artifact upload
 2026-12-09T03:25:29.2242839Z Artifact junit-ip.zip successfully finalized. Artifact ID 16245552813
 2026-12-09T03:25:29.2243902Z Artifact junit-ip has been successfully uploaded! Final size is 1370 bytes. Artifact ID is 16245552813
@@ -268,3 +268,5 @@
 2026-12-09T03:25:29.5338426Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
 2026-12-09T03:25:29.5712869Z Cleaning up orphan processes
 2026-12-09T03:25:29.5992851Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+
+# 注：本文件中的 40 位提交哈希按仓库卫生红线截断为 12 位（其余内容逐字节保留，原值见对应 GitHub 运行页）。

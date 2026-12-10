@@ -22,6 +22,9 @@ from .models import (Artifact, Audio, AuditLog, Confirmation, Consent, Export, O
                      Project, Site, Transcript, User, new_id)
 from .registry import (ALL_ENDPOINTS, CONTENT_ROLES, MANAGE_ROLES, READ_ROLES)
 
+# Accounts the test-only identity stub may impersonate. Real users never carry this domain.
+TEST_ACCOUNT_DOMAIN = "@example.invalid"
+
 # Capability each operation kind needs.
 KIND_CAPABILITY = {
     "read_list": "read",
@@ -57,16 +60,26 @@ def get_session(request: Request):
 def auth(request: Request, db: Session = Depends(get_session)) -> User | None:
     """Resolve the caller.
 
-    The X-User-Id header is a TEST-ONLY impersonation hook: it is honoured only when TEST_MODE=1
-    (the suite sets it).  In any other mode the header is ignored outright, so a deployment that
-    forgets to strip it cannot be escalated with it -- the request is treated as anonymous (401).
+    The X-User-Id header is a TEST-ONLY impersonation hook, gated by three independent conditions
+    that must all hold; if any one fails the request is treated as anonymous (401):
+
+    1. TEST_MODE=1 -- the flag the suite sets;
+    2. APP_ENV=test -- the deployment environment must be the test environment, so a TEST_MODE flag
+       leaked into staging/production does not switch impersonation on;
+    3. the resolved account must be a fictional test account whose display_name ends with
+       @example.invalid -- even in test mode the header cannot address a real user.
     """
     uid = request.headers.get("X-User-Id")
     if not uid:
         return None
     if not settings.test_mode:
         return None
-    return db.get(User, uid)
+    if settings.app_env != "test":
+        return None
+    user = db.get(User, uid)
+    if user is None or not (user.display_name or "").endswith(TEST_ACCOUNT_DOMAIN):
+        return None
+    return user
 
 
 def _scope_ok(user: User, obj) -> bool:

@@ -42,6 +42,48 @@ def test_x_user_id_header_rejected_outside_test_mode(client, as_role):
         os.environ["TEST_MODE"] = "1"
 
 
+def test_x_user_id_rejected_when_app_env_is_not_test(client, as_role):
+    """安全边界 2/3：TEST_MODE=1 但 APP_ENV 不是 test（例如 staging）时，带 X-User-Id 也一律 401。
+
+    对应 app/main.py::auth 的第二道门禁：身份注入必须在测试环境里，光是 TEST_MODE=1 不足以开启。
+    """
+    import os
+    headers = as_role("supervisor")
+    assert client.get("/api/ip/projects", headers=headers).status_code == 200
+    previous = os.environ.get("APP_ENV")
+    os.environ["TEST_MODE"] = "1"
+    os.environ["APP_ENV"] = "staging"
+    try:
+        resp = client.get("/api/ip/projects", headers=headers)
+        assert resp.status_code == 401, resp.text
+        assert resp.json()["error"] == "unauthorized"
+    finally:
+        if previous is None:
+            os.environ.pop("APP_ENV", None)
+        else:
+            os.environ["APP_ENV"] = previous
+
+
+def test_x_user_id_rejected_for_non_test_account(client, session_factory, ip_fixtures):
+    """安全边界 3/3：TEST_MODE=1 且 APP_ENV=test，但目标账号不是 @example.invalid 虚构账号 -> 401。
+
+    对应 app/main.py::auth 的第三道门禁：即使在测试环境里，X-User-Id 也只能指向虚构测试账号，
+    无法冒充任何真实用户（这里用 corp.invalid 域名的虚构账号做对照）。
+    """
+    from app.models import User
+    db = session_factory()
+    try:
+        outsider = User(role="supervisor", org_id=ip_fixtures["org_a"], site_id=ip_fixtures["site_a1"],
+                        display_name="ops.lead@corp.invalid")
+        db.add(outsider)
+        db.commit()
+        outsider_id = outsider.id
+    finally:
+        db.close()
+    resp = client.get("/api/ip/projects", headers={"X-User-Id": outsider_id})
+    assert resp.status_code == 401, resp.text
+    assert resp.json()["error"] == "unauthorized"
+
 def test_cross_org_404(client, as_role, ip_fixtures):
     """内容编辑（org A）访问 org B 的资源一律 404，绝不 403。"""
     headers = as_role("editor")

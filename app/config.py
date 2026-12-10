@@ -41,6 +41,15 @@ class Settings:
         """
         return os.environ.get("TEST_MODE", "") == "1"
 
+    @property
+    def app_env(self) -> str:
+        """Deployment environment name, read from APP_ENV (empty when unset).
+
+        The identity stub requires APP_ENV=test in addition to TEST_MODE=1, so a stray
+        TEST_MODE flag alone cannot switch impersonation on in staging or production.
+        """
+        return os.environ.get("APP_ENV", "").strip().lower()
+
 
 settings = Settings()
 

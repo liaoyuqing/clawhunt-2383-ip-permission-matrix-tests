@@ -58,8 +58,8 @@ python -m pytest tests/ip
 预期（本机 Python 3.11 实测，见 `docs/checks/pytest-ip.txt`）：
 
 ```
-collected 98 items
-97 passed, 1 skipped in ~6s
+collected 100 items
+99 passed, 1 skipped in ~5s
 ```
 
 其中 75 个是接口 × 角色矩阵格，其余为隔离/审计/签名/分页/反向对照等用例。
@@ -80,7 +80,9 @@ python tools/gen_coverage_table.py
 | `test_permission_matrix.py::test_matrix[<接口>@<角色>]` | 15 接口 × 5 角色 = 75 格矩阵 | 每格返回期望状态码 |
 | `test_permission_matrix.py::test_readonly_role_cannot_write` | 只读角色调所有写接口 | 一律 403 |
 | `test_isolation.py::test_unauth_401_not_403` | 未登录/无凭据访问全部 15 接口 | 一律 401 |
-| `test_isolation.py::test_x_user_id_header_rejected_outside_test_mode` | 非测试模式下带 X-User-Id 头 | 401（头被忽略） |
+| `test_isolation.py::test_x_user_id_header_rejected_outside_test_mode` | 非测试模式（无 `TEST_MODE=1`）下带 X-User-Id 头 | 401（头被忽略） |
+| `test_isolation.py::test_x_user_id_rejected_when_app_env_is_not_test` | `TEST_MODE=1` 但 `APP_ENV=staging` 时带 X-User-Id 头 | 401（头被忽略） |
+| `test_isolation.py::test_x_user_id_rejected_for_non_test_account` | 非 `@example.invalid` 虚构账号 + 全部门禁满足 | 401（头被忽略） |
 | `test_isolation.py::test_cross_org_404` | 跨 org 访问他人资源 | 一律 404 |
 | `test_isolation.py::test_cross_site_404` | 同 org 跨 site | 404 |
 | `test_isolation.py::test_404_bodies_identical` | 越权 vs 不存在 | 响应体逐字节相同 |
@@ -116,7 +118,8 @@ python tools/gen_coverage_table.py
 | `IP_LINK_TTL_SECONDS` | 签名链接有效期（默认 3600） |
 | `IP_PAGE_LIMIT_MAX` / `IP_PAGE_LIMIT_DEFAULT` | 分页上限 / 默认（默认 100 / 20） |
 | `IP_STORAGE_PREFIX` | 对象存储 key 前缀 |
-| `TEST_MODE` | 仅测试用：为 `1` 时才信任 `X-User-Id` 身份头（缺省/其他值一律不信任） |
+| `TEST_MODE` | 仅测试用：为 `1` 是身份桩的第一道门禁（缺省/其他值一律不信任 `X-User-Id`） |
+| `APP_ENV` | 环境名：身份桩要求为 `test`（第二道门禁）；`staging` / `production` 等任何其它值都会让 `X-User-Id` 失效 |
 
 ## 8. 与 PostgreSQL 的差异点与避开方式
 
@@ -126,14 +129,22 @@ python tools/gen_coverage_table.py
 - **`JSONB` / `pgvector`**：本单不存储向量，字段用基础类型。
 - **时区列**：`DateTime(timezone=True)` 在 SQLite 下退化为无时区字符串；链接过期判定统一用 UTC 时间戳（`exp`），不依赖列类型的时区语义，故不受影响。
 
-## 9. 身份桩的安全边界（TEST_MODE）
+## 9. 身份桩的安全边界（三重门禁）
 
-`app/main.py::auth` 里的 `X-User-Id` 头是**仅供本单本地测试**的身份注入钩子，不是真实鉴权：
+`app/main.py::auth` 里的 `X-User-Id` 头是**仅供本单本地测试**的身份注入钩子，不是真实鉴权。
+它由三道门禁串联保护，**缺一不可**，任一不满足即按未登录处理，返回 401 `{"error":"unauthorized"}`：
 
-- 只有当环境变量 `TEST_MODE=1` 时才读取该头；否则**一律忽略**，请求按未登录处理（401）。
-- 因此即使误把本桩部署到测试环境之外，也无法用该头提权；真实鉴权由 S2-IAM 提供。
-- 本桩只用于本地内存进程内的矩阵测试，不对外发布、不暴露公网地址、不连任何中间件。
-- 断言见 `tests/ip/test_isolation.py::test_x_user_id_header_rejected_outside_test_mode`。
+| # | 门禁 | 判定位置 | 不满足时 |
+| --- | --- | --- | --- |
+| 1 | `TEST_MODE=1` | `app/config.py::Settings.test_mode` | 忽略该头，401 |
+| 2 | `APP_ENV=test` | `app/config.py::Settings.app_env` | 忽略该头，401（`TEST_MODE` 被误带到 staging/production 也不生效） |
+| 3 | 目标账号是虚构测试账号（`display_name` 以 `@example.invalid` 结尾） | `app/main.py::auth` + `TEST_ACCOUNT_DOMAIN` | 忽略该头，401（无法冒充任何真实用户） |
+
+- 第 1 道门禁的用例：`tests/ip/test_isolation.py::test_x_user_id_header_rejected_outside_test_mode`。
+- 第 2 道门禁的用例：`tests/ip/test_isolation.py::test_x_user_id_rejected_when_app_env_is_not_test`（`TEST_MODE=1` + `APP_ENV=staging` → 401）。
+- 第 3 道门禁的用例：`tests/ip/test_isolation.py::test_x_user_id_rejected_for_non_test_account`（虚构的 `corp.invalid` 账号 → 401）。
+- 三道门禁全满足时（`TEST_MODE=1`、`APP_ENV=test`、`@example.invalid` 账号）才注入身份，矩阵 75 格用例依赖这一路径。
+- 本桩只用于本地内存进程内的矩阵测试，不对外发布、不暴露公网地址、不连任何中间件；真实鉴权由 S2-IAM 提供。
 
 ## 10. 如何新增接口到矩阵
 
