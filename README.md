@@ -145,29 +145,31 @@ python tools/gen_coverage_table.py
 
 ## 11. CI：GitHub Actions 真实运行结果（AC4 证据）
 
-`.github/workflows/ip-tests.yml`（`push` 与 `pull_request` 触发）已在 GitHub Actions **远端 runner 上真实运行并通过**。下表按提交时间倒序列出该工作流在 `main` 上的运行：
+`.github/workflows/ip-tests.yml`（`push` 与 `pull_request` 触发）已在 GitHub Actions **远端 runner 上真实运行并通过**。`main` 上的运行记录：
 
 | 项 | 值 |
 | --- | --- |
-| 运行页 | https://github.com/liaoyuqing/clawhunt-2383-ip-permission-matrix-tests/actions/runs/48526715477 |
-| run id / run_number | 48526715477 / 3 |
+| 运行页 | https://github.com/liaoyuqing/clawhunt-2383-ip-permission-matrix-tests/actions/runs/48530935004 |
+| run id / run_number | 48530935004 / 4 |
 | event / 分支 | push / main |
-| head_sha | abaeaf4c…（引入本组 CI 证据文档的那次提交） |
+| head_sha | bf164b17…（引入 run 3 证据文档的那次提交） |
 | conclusion | **success**（job `pytest` 全部 step success） |
 | JUnit 汇总 | tests=98 failures=0 errors=0 skipped=1（矩阵用例 75 条） |
-| 制品 | junit-ip，artifact id 16398115045，1360 bytes |
+| 制品 | junit-ip，artifact id 16398339120，1341 bytes |
 
 证据文件（均在 `docs/checks/`）：
 
-- `docs/checks/ci-github-actions.txt` —— 运行元数据、job/step 结论、制品信息、JUnit 汇总与运行页链接的小结（含 run 1 / run 2 / run 3 三次运行）
-- `docs/checks/github-actions-job-48220731975.log` —— run 2 的 job 原始日志
-- `docs/checks/junit-ip-github-actions.xml` —— run 2 上传的 junit-ip 制品内容（原始 XML）
+- `docs/checks/ci-github-actions.txt` —— 四次远端运行的元数据、job/step 结论、制品信息、JUnit 汇总与运行页链接的小结
+- `docs/checks/github-actions-job-149097867907.log` —— run 4 的 job 原始日志
+- `docs/checks/junit-ip-github-actions-run4.xml` —— run 4 上传的 junit-ip 制品内容（原始 XML）
 - `docs/checks/github-actions-job-149083258169.log` —— run 3 的 job 原始日志
 - `docs/checks/junit-ip-github-actions-run3.xml` —— run 3 上传的 junit-ip 制品内容（原始 XML）
+- `docs/checks/github-actions-job-48220731975.log` —— run 2 的 job 原始日志
+- `docs/checks/junit-ip-github-actions.xml` —— run 2 上传的 junit-ip 制品内容（原始 XML）
 
-更早两次运行同样 success：run id 48220731975（run 2，head_sha 前缀 35b5b559）、run id 48214754731（run 1，head_sha 前缀 c76f2e00），运行页见仓库 Actions 页
-https://github.com/liaoyuqing/clawhunt-2383-ip-permission-matrix-tests/actions/workflows/ip-tests.yml 。
-本文件所在提交（最终 HEAD）同样会触发这一个工作流；工作流内容与测试集合未改动，运行结果与上表一致（98 用例、0 失败、0 错误、1 skipped）。
+更早两次运行同样 success：run id 48220731975（run 2，head_sha 前缀 35b5b559）、run id 48214754731（run 1，head_sha 前缀 c76f2e00）；
+全部运行记录见 https://github.com/liaoyuqing/clawhunt-2383-ip-permission-matrix-tests/actions/workflows/ip-tests.yml 。
+本文件所在提交（最终 HEAD）同样会触发这一个工作流；工作流内容与测试集合自 run 1 起未改动，运行结果与上表一致（98 用例、0 失败、0 错误、1 skipped）。
 
 **已知限制 / 补充说明**：`docs/checks/ci-run.txt` 与 `docs/checks/junit-ip.xml` 是交付机上用同一 pytest 命令的**本地等价复跑**，
 只作补充证据；AC4 的权威证据是上面的远端运行及其原始日志与制品。CI 与本地都没有安装 actionlint，

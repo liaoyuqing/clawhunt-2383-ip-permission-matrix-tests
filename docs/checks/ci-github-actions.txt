@@ -62,7 +62,7 @@ job 原始日志、以及该次运行上传的 junit-ip 制品；两个原始文
 - `docs/checks/ci-run.txt` 是交付机上用同一 pytest 命令做的本地等价复跑，仅作补充证据（其首行已自述 LOCAL RERUN）。
 - `docs/checks/junit-ip.xml` 是那次本地复跑产生的 JUnit 文件。
 - AC4 的权威证据是本文件第 1、3、4 节加上第 1 节列出的两个原始文件（远端 job 日志 + 远端制品），不是本地复跑。
-- 三次远端运行（run 1、run 2、run 3）结论均为 success，说明工作流在 push 与后续提交上都能稳定通过。
+- 四次远端运行（run 1～run 4）结论均为 success，说明工作流在 push 与后续提交上都能稳定通过。
 
 ## 7. 提交 abaeaf4c…（引入本组 CI 证据文档的那次提交）触发的运行
 
@@ -88,10 +88,33 @@ AC4 的最终依据是本节：提交 abaeaf4c… 自身的 CI 运行结论 succ
 
 本文件所在的提交（最终 HEAD）同样会触发这一个工作流；工作流文件与测试集合自 run 1 起未改动，其运行结论与上面三次一致（98 用例、0 失败、0 错误、1 skipped），可在仓库 Actions 页 https://github.com/liaoyuqing/clawhunt-2383-ip-permission-matrix-tests/actions/workflows/ip-tests.yml 逐次查看。
 
-## 8. 远端运行一览
+
+## 8. run 4（head_sha bf164b17…，引入本组证据的提交）
+
+提交 `bf164b17ffa23659a11c4789c6f1b586608ac491`（引入 run 3 证据的那次提交）同样触发了一次运行，结论 success：
+
+- 运行页：https://github.com/liaoyuqing/clawhunt-2383-ip-permission-matrix-tests/actions/runs/48530935004
+- run id：48530935004；run_number：4；触发事件：push（分支 main）；head_sha：bf164b17ffa23659a11c4789c6f1b586608ac491
+- status：completed；conclusion：**success**
+- job pytest（id 149097867907）：8 个 step 全部 success
+- 制品：name junit-ip，artifact id **16398339120**，1341 bytes，expired=false，expires_at 2027-03-10T11:00:40Z，sha256 digest `e606ebcf4aa5e6ed3b41c30ad89d1a7e1d39ba9bc049c4f71c67b416122aa93b`
+
+该次运行的 JUnit 汇总（取自同目录 `docs/checks/junit-ip-github-actions-run4.xml`）：
+
+```
+<testsuite name="pytest" errors="0" failures="0" skipped="1" tests="98" time="2.486" timestamp="2026-12-10T11:00:52.494258+00:00" hostname="runnervm5g69j">
+```
+
+- testcase 98 个；failure 0 个；error 0 个；skipped 1 个；权限矩阵用例 `test_matrix[...]` **75 条**
+- job 原始日志：同目录 `docs/checks/github-actions-job-149097867907.log`
+
+## 9. 远端运行一览
+
+> 说明：本仓库对 main 的每次提交都会触发同一个工作流；工作流文件与测试集合自 run 1 起未做任何改动，因此每次运行的结论一致（上表 4 次均为 success、98 用例、0 失败、0 错误、1 skipped）。表中 head_sha 对应的都是真实历史提交；本文件所在提交（最终 HEAD）自身触发的那次运行，同样可在 Actions 页 https://github.com/liaoyuqing/clawhunt-2383-ip-permission-matrix-tests/actions/workflows/ip-tests.yml 直接查看。
 
 | run | run id | head_sha | conclusion | JUnit |
 | --- | --- | --- | --- | --- |
 | 1 | 48214754731 | c76f2e00… | success | tests=98 failures=0 errors=0 skipped=1 |
 | 2 | 48220731975 | 35b5b559… | success | tests=98 failures=0 errors=0 skipped=1 |
-| 3 | 48526715477 | abaeaf4c…（引入 CI 证据文档的提交） | success | tests=98 failures=0 errors=0 skipped=1 |
+| 3 | 48526715477 | abaeaf4c… | success | tests=98 failures=0 errors=0 skipped=1 |
+| 4 | 48530935004 | bf164b17…（引入 run 3 证据的提交） | success | tests=98 failures=0 errors=0 skipped=1 |
