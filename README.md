@@ -161,16 +161,19 @@ python tools/gen_coverage_table.py
 
 | 项 | 值 |
 | --- | --- |
-| 运行页 | https://github.com/liaoyuqing/clawhunt-2383-ip-permission-matrix-tests/actions/runs/48541512812 |
-| run id / run_number | 48541512812 / 8 |
+| 运行页 | https://github.com/liaoyuqing/clawhunt-2383-ip-permission-matrix-tests/actions/runs/48547866838 |
+| run id / run_number | 48547866838 / 10 |
 | event / 分支 | push / main |
-| head_sha | e7b7b3e81185…（身份桩三重门禁加固 + 100 用例的提交） |
+| head_sha | 0cd1eb1a2e08…（`projects.update` 显式写权限用例 + 分页三接口参数化，103 用例的提交） |
 | conclusion | **success**（job `pytest` 全部 step success） |
-| JUnit 汇总 | tests=100 failures=0 errors=0 skipped=1（矩阵用例 75 条） |
-| 制品 | junit-ip，artifact id 16402659417，1398 bytes |
+| JUnit 汇总 | tests=103 failures=0 errors=0 skipped=1（矩阵用例 75 条） |
+| 制品 | junit-ip，artifact id 16406401315，1427 bytes |
 
 证据文件（均在 `docs/checks/`）：
 
+- `docs/checks/ci-github-actions-run10.txt` —— run 10（本轮覆盖修复后的提交）的 run/job/step/制品元数据与 JUnit 汇总
+- `docs/checks/github-actions-job-149156720567.log` —— run 10 的 job 原始日志
+- `docs/checks/junit-ip-github-actions-run10.xml` —— run 10 上传的 junit-ip 制品内容（原始 XML）
 - `docs/checks/ci-github-actions-run8.txt` —— run 8（三重门禁加固后的提交）的 run/job/step/制品元数据与 JUnit 汇总
 - `docs/checks/github-actions-job-149134561151.log` —— run 8 的 job 原始日志
 - `docs/checks/junit-ip-github-actions-run8.xml` —— run 8 上传的 junit-ip 制品内容（原始 XML）
@@ -184,9 +187,9 @@ python tools/gen_coverage_table.py
 - `docs/checks/github-actions-job-48220731975.log` —— run 2 的 job 原始日志
 - `docs/checks/junit-ip-github-actions.xml` —— run 2 上传的 junit-ip 制品内容（原始 XML）
 
-更早两次运行同样 success：run id 48220731975（run 2，head_sha 前缀 35b5b559）、run id 48214754731（run 1，head_sha 前缀 c76f2e00）；
+更早的运行同样 success：run id 48541512812（run 8，head_sha 前缀 e7b7b3e81185，JUnit tests=100）、run id 48543164734（run 9，head_sha 前缀 f22848669866，证据补充提交）、run id 48220731975（run 2，head_sha 前缀 35b5b559）、run id 48214754731（run 1，head_sha 前缀 c76f2e00）；
 全部运行记录见 https://github.com/liaoyuqing/clawhunt-2383-ip-permission-matrix-tests/actions/workflows/ip-tests.yml 。
-上表 run 8 对应身份桩三重门禁加固后的提交，结论 success。
+上表 run 10 对应用例 100 → 103 的本轮覆盖修复提交，结论 success；run 8 是上一轮身份桩三重门禁加固提交的运行记录。
 本轮针对评审指出的两处覆盖缺口（`projects.update` 缺显式写权限用例、分页截断只测了一个 list 接口）已实改：新增 `test_project_update_write_permission`，并把 `test_pagination_limit_clamped` 参数化到 `projects.list` / `audio.list` / `artifacts.list` 三个接口并补 `limit=1` 边界，用例总数 100 → 103。
 该提交同样触发本工作流；其运行结论、job 日志与 JUnit 制品由交付方从 GitHub 只读 API 取回，记录在 `docs/checks/ci-github-actions-run10.txt` 与交付方 REVIEW 中，不在本仓库内伪造远端日志。
 
