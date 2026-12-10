@@ -4,9 +4,9 @@
 # command: python -m pytest tests/ip -q --junitxml=reports/junit-ip.xml
 # env: APP_ENV=test TEST_SIGNING_KEY=ci-non-secret-test-key
 
-..s..................................................................... [ 69%]
-...............................                                          [100%]
+..s..................................................................... [ 67%]
+..................................                                       [100%]
 - generated xml file: .\reports\junit-ip.xml -
 
 LOCAL_EXIT_CODE=0
-SUMMARY (parsed from junit-ip.xml): tests=103 failures=0 errors=0 skipped=1
+SUMMARY (parsed from junit-ip.xml): tests=106 failures=0 errors=0 skipped=1

@@ -58,8 +58,8 @@ python -m pytest tests/ip
 预期（本机 Python 3.11 实测，见 `docs/checks/pytest-ip.txt`）：
 
 ```
-collected 103 items
-102 passed, 1 skipped in ~6s
+collected 106 items
+105 passed, 1 skipped in ~6.5s
 ```
 
 其中 75 个是接口 × 角色矩阵格，其余为隔离/审计/签名/分页/反向对照等用例。
@@ -88,6 +88,7 @@ python tools/gen_coverage_table.py
 | `test_isolation.py::test_cross_site_404` | 同 org 跨 site | 404 |
 | `test_isolation.py::test_404_bodies_identical` | 越权 vs 不存在 | 响应体逐字节相同 |
 | `test_isolation.py::test_cross_org_list_empty_not_404` | 跨 org 调列表 | 200 且不泄露他人数据 |
+| `test_isolation.py::test_cross_org_list_returns_empty[<list 接口>]` | 其他组织主管（名下无资源）调三个列表接口 | 200 且 `items == []`，响应不含 org A 任何 id；同一用户按 id 定位 org A 资源仍 404 |
 | `test_isolation.py::test_link_valid_before_expiry` | 到期前 1 秒 | 200 |
 | `test_isolation.py::test_link_expired_403` | 到期后 1 秒（时间模拟） | 403 `link_expired` |
 | `test_isolation.py::test_tampered_expiry_401` | 篡改过期时间 | 401 `bad_signature` |
@@ -190,7 +191,7 @@ python tools/gen_coverage_table.py
 更早的运行同样 success：run id 48541512812（run 8，head_sha 前缀 e7b7b3e81185，JUnit tests=100）、run id 48543164734（run 9，head_sha 前缀 f22848669866，证据补充提交）、run id 48220731975（run 2，head_sha 前缀 35b5b559）、run id 48214754731（run 1，head_sha 前缀 c76f2e00）；
 全部运行记录见 https://github.com/liaoyuqing/clawhunt-2383-ip-permission-matrix-tests/actions/workflows/ip-tests.yml 。
 上表 run 10 对应用例 100 → 103 的本轮覆盖修复提交，结论 success；run 8 是上一轮身份桩三重门禁加固提交的运行记录。
-本轮针对评审指出的两处覆盖缺口（`projects.update` 缺显式写权限用例、分页截断只测了一个 list 接口）已实改：新增 `test_project_update_write_permission`，并把 `test_pagination_limit_clamped` 参数化到 `projects.list` / `audio.list` / `artifacts.list` 三个接口并补 `limit=1` 边界，用例总数 100 → 103。
+本轮针对评审指出的两处覆盖缺口（`projects.update` 缺显式写权限用例、分页截断只测了一个 list 接口）已实改：新增 `test_project_update_write_permission`，并把 `test_pagination_limit_clamped` 参数化到 `projects.list` / `audio.list` / `artifacts.list` 三个接口并补 `limit=1` 边界，用例总数 100 → 103；随后再补 3 条跨 org 列表用例（`test_cross_org_list_returns_empty[projects.list|audio.list|artifacts.list]`），总数 → 106。
 该提交同样触发本工作流；其运行结论、job 日志与 JUnit 制品由交付方从 GitHub 只读 API 取回，记录在 `docs/checks/ci-github-actions-run10.txt` 与交付方 REVIEW 中，不在本仓库内伪造远端日志。
 
 **已知限制 / 补充说明**：`docs/checks/ci-run.txt` 与 `docs/checks/junit-ip.xml` 是交付机上用同一 pytest 命令的**本地等价复跑**，

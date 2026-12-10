@@ -75,13 +75,15 @@ def seeded(session_factory):
 
     org_a = Organization(name="示例空间 A（虚构）")
     org_b = Organization(name="示例空间 B（虚构）")
-    db.add_all([org_a, org_b])
+    org_c = Organization(name="示例空间 C（虚构）")
+    db.add_all([org_a, org_b, org_c])
     db.flush()
 
     site_a1 = Site(org_id=org_a.id, name="站点 A1（虚构）")
     site_a2 = Site(org_id=org_a.id, name="站点 A2（虚构）")
     site_b1 = Site(org_id=org_b.id, name="站点 B1（虚构）")
-    db.add_all([site_a1, site_a2, site_b1])
+    site_c1 = Site(org_id=org_c.id, name="站点 C1（虚构）")
+    db.add_all([site_a1, site_a2, site_b1, site_c1])
     db.flush()
 
     users = {}
@@ -95,6 +97,11 @@ def seeded(session_factory):
         u = User(role=role, org_id=org_id, site_id=site_id, display_name=email)
         db.add(u)
         users[role] = u
+    # 第三个虚构组织的主管：角色仍是 supervisor（MANAGE），但 org C 名下没有任何资源，
+    # 用于验证「跨 org 列表返回 200 + 空列表（items=[]）」而不是 404。
+    third = User(role="supervisor", org_id=org_c.id, site_id=site_c1.id, display_name="sup.c@example.invalid")
+    db.add(third)
+    users["third_supervisor"] = third
     db.flush()
 
     # Owned resources in org A / site A1 (the "target" resources for the matrix).
@@ -117,8 +124,8 @@ def seeded(session_factory):
     db.commit()
 
     ids = {
-        "org_a": org_a.id, "org_b": org_b.id,
-        "site_a1": site_a1.id, "site_a2": site_a2.id, "site_b1": site_b1.id,
+        "org_a": org_a.id, "org_b": org_b.id, "org_c": org_c.id,
+        "site_a1": site_a1.id, "site_a2": site_a2.id, "site_b1": site_b1.id, "site_c1": site_c1.id,
         "project": p1.id, "audio": audio1.id, "transcript": transcript1.id, "artifact": artifact1.id,
         "confirmation": confirm1.id,
         "project_other_org": p_other_org.id, "project_other_site": p_other_site.id,

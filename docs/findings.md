@@ -16,6 +16,7 @@
 | 2b | 「项目」资源的写权限（PATCH /api/ip/projects/{id}） | 员工 403、编辑/主管 200、他 org 主管 404 且与不存在 id 的 404 同字节 | `test_permission_matrix.py::test_project_update_write_permission` |
 | 3 | 跨 org_id 访问 | 404，响应体与"不存在"逐字节相同 | `test_cross_org_404`、`test_404_bodies_identical` |
 | 4 | 跨 site_id 访问 | 404 | `test_cross_site_404` |
+| 4b | 其他组织的主管调列表接口 | 200 且 `items == []`（不是 404），响应不含 org A 任何 id；按 id 定位 org A 资源仍 404 | `test_cross_org_list_returns_empty[projects.list]`、`[audio.list]`、`[artifacts.list]` |
 | 5 | 签名下载链接 1 小时后失效 | 到期后访问 403 `link_expired`（时间模拟，不真等） | `test_link_expired_403`、`test_link_valid_before_expiry` |
 | 6 | 篡改签名/过期时间 | 401 `bad_signature` | `test_tampered_expiry_401`、`test_tampered_artifact_id_401` |
 | 7 | 对象存储 key 含随机 UUID，不可由项目 ID 推出 | key 内不含 project_id，段为 uuid4 | `test_storage_key_not_derived_from_project` |

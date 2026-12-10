@@ -6,6 +6,7 @@ signature rejection, and pagination limit clamping.
 """
 from __future__ import annotations
 
+import json
 import re
 
 import pytest
@@ -126,6 +127,30 @@ def test_cross_org_list_empty_not_404(client, as_role, ip_fixtures):
     assert resp.status_code == 200
     returned_ids = {item["id"] for item in resp.json()["items"]}
     assert ip_fixtures["project"] not in returned_ids, "must not leak org A project into another org's list"
+
+
+CROSS_ORG_LIST_ENDPOINTS = [ep for ep in PRIMARY_ENDPOINTS if ep.kind == "read_list"]
+
+
+@pytest.mark.parametrize("endpoint", CROSS_ORG_LIST_ENDPOINTS, ids=[ep.key for ep in CROSS_ORG_LIST_ENDPOINTS])
+def test_cross_org_list_returns_empty(client, as_role, ip_fixtures, endpoint):
+    """其他组织的主管（名下无任何资源）调列表接口：200 + items=[]，不泄露 org A 任何 id；同一用户按 id 定位 org A 资源仍 404。"""
+    headers = as_role("third_supervisor")
+    resp = client.get(endpoint.path, headers=headers)
+    assert resp.status_code == 200, resp.text
+    body = resp.json()
+    assert body["items"] == [], body
+    org_a_ids = [ip_fixtures[k] for k in ("project", "audio", "transcript", "artifact", "confirmation")]
+    dumped = json.dumps(body, sort_keys=True)
+    leaked = [rid for rid in org_a_ids if rid in dumped]
+    assert leaked == [], f"cross-org list leaked org A ids: {leaked}"
+    item_calls = [
+        ("PATCH", f"/api/ip/projects/{ip_fixtures['project']}", {"name": "x"}),
+        ("GET", f"/api/ip/transcripts/{ip_fixtures['transcript']}", None),
+    ]
+    for method, url, payload in item_calls:
+        r = client.request(method, url, json=payload, headers=headers)
+        assert r.status_code == 404, f"{method} {url} cross-org item should be 404, got {r.status_code}"
 
 
 # --------------------------------------------------------------------------- AC3: 签名链接过期
